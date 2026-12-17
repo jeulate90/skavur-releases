@@ -30,7 +30,7 @@ Read [**THE SKAVUR METHOD**](SKAVUR_METHOD.md) for the complete Git/PR-to-server
 
 ## 🎓 New here? Start with Skavur Academy
 
-New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): free video lessons that take you from the basics to your first Skavur project, one small step at a time. Already know a topic? Skip it and move on.
+New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): free video lessons, written references and practical projects that take you from the basics to your first Skavur project, one small step at a time. Already know a topic? Skip it and move on.
 
 ## 🚀 Install
 
