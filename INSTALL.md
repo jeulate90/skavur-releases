@@ -65,6 +65,12 @@ readable by operator, runner runs as root via systemd only.
 skavur keygen
 ```
 Install the printed public key on server at `/etc/skavur/approve.pub` (644, root-owned). Private key stays on operator machine, never share it. Without it server refuses execution (fail closed).
+First connect once over SSH and verify the host key:
+```text
+ssh skavur-drop@your-server.ts.net
+```
+Check the host key fingerprint against the server, then accept it.
+Then pair:
 ```text
 skavur pair skavur-drop@your-server.ts.net --serve
 ```
@@ -90,7 +96,7 @@ your AI. Next layer. No fake OK, ever.
 - Nothing runs: check `systemctl status skavur` on the server.
 
 ## Give your AI the rules
-Copy `templates/AI_RULES_FULL.md` into your AI chat (any provider) before asking
+Copy `SKAVUR_AI_RULES.md` into your AI chat (any provider) before asking
 for scripts. Cheap model or expensive model: if the stack passes and
 evidence proves it, provider does not matter.
 
@@ -115,7 +121,7 @@ restore is a new server identity and every client must re-pair.
 
 ## First audit (harmless, explicit)
 
-Download `examples/first-audit.sh` from the repo into Downloads, then run
+Download `first-audit.sh` from the repo into Downloads, then run
 it by name — do not rely on newest-file selection for your first run:
 
 ```powershell
