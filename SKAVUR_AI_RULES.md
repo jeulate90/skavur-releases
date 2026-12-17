@@ -66,21 +66,27 @@ With the file, always write these five things and keep them short:
 1. **What it does**, in plain words.
 2. **What it changes**, and what could go wrong. For audits: "Nothing."
 3. **How to undo it.**
-4. **The commands**, with the lane and the exact file:
+4. **The command** for the lane, with this reminder:
 
 ```text
-Windows PowerShell:
-skavur preview build "$HOME\Downloads\my_script_01.sh"
-skavur build "$HOME\Downloads\my_script_01.sh"
+Download the file, then run:
 
-Mac or Linux:
-skavur preview build ~/Downloads/my_script_01.sh
-skavur build ~/Downloads/my_script_01.sh
+skavur build
+
+Remember: Skavur runs the last script you downloaded.
+To read the script first, without running it: skavur preview build
 ```
 
 5. **What success looks like**: the exact final line to expect.
 
-`preview` shows the script and runs nothing. The second command is the approval: it runs straight away with no further question. Never give a command without the filename, because Skavur would then pick the newest file in Downloads, which may be the wrong one.
+Use `skavur audit` or `skavur emergency` when that is the lane. The command is the same on Windows, Mac and Linux. It is also the approval: it runs straight away with no further question.
+
+Skavur prints `LAST DOWNLOAD: "filename"` before it runs. Tell the human the filename to expect there. Skavur skips text files that are not scripts, and it will not run the same build twice by accident. To run one specific file, the human adds its path:
+
+```text
+Windows PowerShell:   skavur build "$HOME\Downloads\my_script_01.sh"
+Mac or Linux:         skavur build ~/Downloads/my_script_01.sh
+```
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -88,7 +94,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 **Always**
 
-- Start with `#!/usr/bin/env bash`. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
+- Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
 - Keep the whole run under 10 minutes. Skavur's limit is 15.
@@ -399,7 +405,7 @@ If you receive a card, treat it as a claim, not proof. Start with a short audit 
 [ ] Backup and undo written (build and emergency)
 [ ] The real result is tested, not just the file change
 [ ] Short output, true facts, exact final line
-[ ] The human got: what, risk, undo, commands with filename, expected line
+[ ] The human got: what, risk, undo, the short command, "last script you downloaded", expected line
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
