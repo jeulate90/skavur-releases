@@ -1,133 +1,218 @@
-# 🎉 Install Skavur — step by step
+# Set up Skavur
 
-Fun first: one binary, three commands, zero plumbing. Serious where it
-counts: Tailnet perimeter, hash-verified airlock, evidence every run.
+Allow about half an hour the first time. Do the steps in order. Each one ends with what you should see.
 
-> **One binary:** embedded inbox + root runner. Airlock model — dedicated
-> drop user, inbox 700, hash verify before execution.
+**Use a spare server or virtual machine first.** Skavur is in beta, and build scripts run as root.
 
-## 0. Prerequisites
-- A Tailscale account and Tailnet (free tier is fine)
-- Server: Linux, on the Tailnet
-- Operator: Linux, Windows, or Mac, on the same Tailnet
-- SSH keypair on the operator machine (`ssh-keygen -t ed25519`)
+## 1. What you need
 
-## 1. Tailnet + ACL
-1. Install Tailscale on server and operator, log both into your Tailnet.
-2. In the Tailscale admin console, scope access: operator device may reach
-   server on `tcp:22` only. Example grant:
-   ```json
-   {"src": ["tag:operator"], "dst": ["tag:server"], "ip": ["tcp:22"]}
-   ```
-3. No public ports. The server does not exist to the internet.
+- A Linux server with systemd, such as Ubuntu or Debian, and an account on it that can use `sudo`
+- A Windows, Mac or Linux computer
+- A free [Tailscale](https://tailscale.com) account, with Tailscale installed and signed in on both machines
 
-## 2. Install the binary
+Skavur only connects over Tailscale, which is a private network between your own devices. It opens no public ports.
 
-Download only from the official public release channel
-`jeulate90/skavur-releases`. Source code is proprietary and private.
-Do not substitute binaries from any other source.
+**Check:** run `tailscale status` on your computer. Your server is in the list. Note its name, such as `myserver.tail1234.ts.net`, or its `100.x` address.
 
-Linux/macOS:
-```bash
-curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh | sh
-```
-Windows PowerShell:
+## 2. Install Skavur on your computer
+
+Windows, in PowerShell:
+
 ```powershell
 irm https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.ps1 | iex
 ```
-Verify: `skavur version`
 
-## 3. Server setup (once)
-On the server, install binary to /usr/local/bin first:
-```bash
-VERSION=v1.7.0
-curl -fsSL "https://github.com/jeulate90/skavur-releases/releases/download/$VERSION/skavur-linux-amd64" -o /tmp/skavur && \
-curl -fsSL "https://github.com/jeulate90/skavur-releases/releases/download/$VERSION/SHA256SUMS" -o /tmp/SHA256SUMS && \
-grep skavur-linux-amd64 /tmp/SHA256SUMS | sed 's|skavur-linux-amd64|/tmp/skavur|' | sha256sum -c - && \
-sudo install -m 0755 /tmp/skavur /usr/local/bin/skavur
-```
-Then run `sudo skavur init --apply` — creates drop user, inbox 700, systemd unit, enables service. Preview first with `skavur init`. Manual equivalent:
-```bash
-sudo install -m 0755 skavur /usr/local/bin/skavur
-sudo useradd -m -s /bin/bash skavur-drop  # shell required for ssh/scp transport; containment is Tailnet ACL + inbox 700
-sudo mkdir -p /home/skavur-drop/skavur-inbox
-sudo chown skavur-drop /home/skavur-drop/skavur-inbox
-sudo chmod 700 /home/skavur-drop/skavur-inbox
-# add operator public key to /home/skavur-drop/.ssh/authorized_keys (600)
-# systemd unit: ExecStart=/usr/local/bin/skavur serve /home/skavur-drop/skavur-inbox
-sudo systemctl daemon-reload && sudo systemctl enable --now skavur
-```
-Permissions that matter: inbox `700`, authorized_keys `600`, evidence
-readable by operator, runner runs as root via systemd only.
+Mac or Linux:
 
-## 4. Approval key + pair (once, operator machine)
+```bash
+curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh | sh
+```
+
+Open a new terminal window afterwards.
+
+**Check:** `skavur version` prints a version number.
+
+If a Mac or Linux computer says `command not found`, run this once and open a new terminal (on Linux with bash, use `~/.bashrc`):
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+```
+
+## 3. Create your two keys on your computer
+
+**SSH key**, which lets your computer connect to the server. Skip this if you already have one.
+
+```text
+ssh-keygen -t ed25519
+```
+
+Press Enter to accept the suggested file. If you set a passphrase, add the key to `ssh-agent`, because Skavur cannot stop to ask for it.
+
+**Approval key**, which signs the scripts you approve:
+
 ```text
 skavur keygen
 ```
-Install the printed public key on server at `/etc/skavur/approve.pub` (644, root-owned). Private key stays on operator machine, never share it. Without it server refuses execution (fail closed).
-First connect once over SSH and verify the host key:
-```text
-ssh skavur-drop@your-server.ts.net
-```
-Check the host key fingerprint against the server, then accept it.
-Then pair:
-```text
-skavur pair skavur-drop@your-server.ts.net --serve
-```
-Skavur refuses non-Tailnet hosts. That is a feature.
 
-## 5. Operate 🎉
-Ask your AI for a script, save it to Downloads, then:
-```text
-skavur preview audit script.sh   # show hash + script, execute nothing
-skavur audit first-audit.sh   # read-only, explicit file
-skavur build script.sh         # one bounded mutation
-skavur emergency script.sh     # trusted bounded fix
-skavur doctor      # check ssh/scp/tailscale/pairing
-skavur history     # evidence ledger of every run
-```
-Watch live output. Result block lands on your clipboard. Paste it back to
-your AI. Next layer. No fake OK, ever.
+Now show the two **public** keys. You need both in step 5.
 
-## Troubleshooting
-- `REFUSED - only speaks Tailnet`: use a `100.x` address or `*.ts.net` name.
-- Permission denied: script needs root — pair with `--serve` so the root
-  runner executes it.
-- Nothing runs: check `systemctl status skavur` on the server.
-
-## Give your AI the rules
-Copy `SKAVUR_AI_RULES.md` into your AI chat (any provider) before asking
-for scripts. Cheap model or expensive model: if the stack passes and
-evidence proves it, provider does not matter.
-
-## Self-update and rollback
-- Backup current binary before install: `cp /usr/local/bin/skavur /root/skavur.bak-$(date +%Y%m%d%H%M%S)`
-- Install new, restart, verify `systemctl is-active skavur` and `skavur version`.
-- Rollback: restore backup, restart, verify. Never update without backup.
-- Verify release: check SHA256SUMS from GitHub release against downloaded binary before install.
-
-## Backup
-
-Include in your server backup, or disaster recovery loses pairing,
-identity and evidence history:
-
-- `/etc/skavur/` (approval public key, receipt key, server identity)
-- `/var/lib/skavur/` (execution state, replay ledger, protected evidence)
-- `/var/log/skavur/`
-- the drop user's `skavur-inbox/`
-
-Restore all four together with the binary and systemd unit; a binary-only
-restore is a new server identity and every client must re-pair.
-
-## First audit (harmless, explicit)
-
-Download `first-audit.sh` from the repo into Downloads, then run
-it by name — do not rely on newest-file selection for your first run:
+- The approval key is the last line that `skavur keygen` printed. Running it again shows the same key.
+- The SSH key:
 
 ```powershell
-cd ~/Downloads   # Windows: cd $HOME\Downloads
-skavur audit first-audit.sh
+# Windows
+Get-Content "$HOME\.ssh\id_ed25519.pub"
 ```
 
-It only prints hostname, date, disk and memory summary. Expect
-`RESULT OK (receipt verified)`.
+```bash
+# Mac or Linux
+cat ~/.ssh/id_ed25519.pub
+```
+
+Never share the private keys. Those are `id_ed25519` without `.pub`, and `approve.key`.
+
+## 4. Install Skavur on the server
+
+Sign in to your server and run:
+
+```bash
+case "$(uname -m)" in x86_64) A=amd64 ;; aarch64) A=arm64 ;; esac
+U=https://github.com/jeulate90/skavur-releases/releases/latest/download
+cd "$(mktemp -d)"
+curl -fsSLO "$U/skavur-linux-$A"
+curl -fsSLO "$U/SHA256SUMS"
+grep " skavur-linux-$A\$" SHA256SUMS | sha256sum -c - && sudo install -m 0755 "skavur-linux-$A" /usr/local/bin/skavur
+```
+
+**Check:** it prints `skavur-linux-amd64: OK` or `skavur-linux-arm64: OK`. If not, stop. Nothing was installed.
+
+Then set up the service:
+
+```bash
+sudo /usr/local/bin/skavur init --apply
+```
+
+This creates a user called `skavur-drop`, a private inbox folder and a service that runs your approved scripts. To see the steps without doing them, leave out `--apply`.
+
+**Check:** the last line is `SCRIPT RAN CORRECTLY - skavur server init applied`.
+
+## 5. Add your keys to the server
+
+Still on the server. Replace the text in capitals and keep the quotes.
+
+```bash
+echo 'PASTE YOUR SSH PUBLIC KEY LINE' | sudo tee /home/skavur-drop/.ssh/authorized_keys >/dev/null
+sudo chown skavur-drop:skavur-drop /home/skavur-drop/.ssh/authorized_keys
+sudo chmod 600 /home/skavur-drop/.ssh/authorized_keys
+
+echo 'PASTE YOUR SKAVUR APPROVAL KEY' | sudo tee /etc/skavur/approve.pub >/dev/null
+sudo chmod 644 /etc/skavur/approve.pub
+```
+
+Show the server's fingerprint and keep it on screen for the next step:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+If your server's SSH settings use `AllowUsers`, add `skavur-drop` to that list and reload SSH.
+
+**Check:** `systemctl is-active skavur` prints `active`.
+
+## 6. Connect the two
+
+On your computer, use your server's name from step 1. Connect once by hand:
+
+```text
+ssh skavur-drop@myserver.tail1234.ts.net
+```
+
+Compare the fingerprint with the one from step 5. If they match, type `yes`. Then type `exit` to come back.
+
+Now pair them and check everything:
+
+```text
+skavur pair skavur-drop@myserver.tail1234.ts.net --serve
+skavur doctor
+```
+
+**Check:** the result is `DOCTOR OK`.
+
+## 7. Run your first script
+
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then run:
+
+```text
+skavur audit
+```
+
+It reads the disk and memory on your server and changes nothing.
+
+**Check:** you see `LAST DOWNLOAD: "first-audit.sh"` and, at the end, `RESULT OK (receipt verified)`. You are ready to build.
+
+## 8. Every day
+
+Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
+
+**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away.
+
+```text
+skavur preview build   read the script, run nothing
+skavur audit           look only, change nothing
+skavur build           make one change, as root
+skavur emergency       repair something broken, as root
+skavur doctor          check the connection
+skavur history         your last 20 runs
+```
+
+To run a specific file, add its path. The result is copied to your clipboard, ready to paste back to your AI.
+
+Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
+
+## If something goes wrong
+
+| You see | Do this |
+|---|---|
+| `REFUSED - Skavur only speaks Tailnet` | Use the server's `.ts.net` name or `100.x` address |
+| `REFUSED - cannot pin runner receipt key` | Do step 6 again, starting with `ssh`. If that asks for a password, check the SSH key in step 5 |
+| `approval signature invalid` | Check the approval key in step 5. Also check that the clocks on both machines are right |
+| `MISSING tailscale` in doctor | The `tailscale` command is not available in your terminal. On a Mac, turn on its command line tool in the Tailscale app |
+| `VERSION DRIFT` | Your computer and server have different versions. Update both |
+| `already ran` | Download the new script first, or add the filename to repeat the old one |
+| `the download ... is not finished` | Your browser is holding the file. Choose to keep it |
+| No output | On the server, run `systemctl status skavur` |
+
+## Update
+
+Update your computer with step 2. On the server, keep a copy of the old version, repeat the first part of step 4, then restart:
+
+```bash
+sudo cp /usr/local/bin/skavur /root/skavur.old    # before step 4
+sudo systemctl restart skavur                     # after step 4
+```
+
+Your keys and pairing stay. To go back, copy the old file over the new one and restart again.
+
+## Back up
+
+Include these in your server backup. Without them you have to pair again:
+
+```text
+/etc/skavur/    /var/lib/skavur/    /var/log/skavur/    /home/skavur-drop/
+```
+
+Scripts keep their own backups in `/var/lib/skavur-runs/`.
+
+## Remove Skavur from the server
+
+```bash
+sudo systemctl disable --now skavur
+sudo rm /etc/systemd/system/skavur.service /usr/local/bin/skavur
+sudo systemctl daemon-reload
+```
+
+This keeps your keys, logs and backups. Delete the folders listed above only when you are sure you no longer need them.
+
+## Optional: limit what can connect
+
+By default, every device in your Tailscale network can reach every other one. In the Tailscale admin console you can allow only your computer to reach the server, on port 22. A new rule limits nothing until you also remove the default rule that allows everything, so check your other devices first.

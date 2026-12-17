@@ -2,58 +2,79 @@
 
 <p align="center"><img src="assets/skavur-raven-logo.jpg" width="520" alt="Skavur raven logo. Engineering with AI."></p>
 
-Engineering with AI. Human vision. Artificial intelligence. Proven results.
+**Human vision. Artificial intelligence. Proven results.**
 
-Build like a team. Operate as one.
+Skavur is a tool for building real software with AI, on your own server. It is made for people with ideas and small budgets, and you do not need to be a programmer.
 
-AI proposes. You approve. Skavur proves it.
+You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs the ones you approve and shows you proof of what happened.
 
-This repository contains Skavur release binaries, installers, setup
-guide, first-audit example and AI rules. The source code is
-proprietary and is not published here. See `LICENSE`.
+> **Status: beta.** The first public release, 1.7.1, is not out yet. The install commands start working when it is published. Use a spare server or virtual machine, not one you cannot afford to lose.
+
+## 🪜 How it works
+
+1. **Ask.** Give your AI the Skavur rules file and say what you want to build.
+2. **Download.** The AI makes one small script.
+3. **Approve.** You run one short command. That is your approval.
+4. **Prove.** Skavur runs the script on your server and returns the output with a signed receipt.
+5. **Continue.** Paste the result back to your AI and take the next step.
+
+Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
 
 ## 🚀 Install
 
-Windows (PowerShell):
+You need a Linux server, your own computer and a free [Tailscale](https://tailscale.com) account.
+
+Windows, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.ps1 | iex
 ```
 
-Linux / macOS:
+Mac or Linux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh | sh
 ```
 
-The installer downloads the latest release binary, verifies its SHA-256
-against `SHA256SUMS` before replacing anything, checks the candidate
-version, keeps a rollback copy, and only then installs.
+The installer checks the download against its published SHA-256 hash before it installs anything, and keeps your previous version.
 
 ## 🛠️ Connect your server
 
-Follow [`INSTALL.md`](INSTALL.md): Tailnet setup, server install,
-approval key, pairing and doctor check.
+Follow [`INSTALL.md`](INSTALL.md) step by step. You do it once, and it ends with a first script that only reads and changes nothing.
 
-## 🤖 Give the rules to your AI
+## 🤖 Build with your AI
 
-Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start
-of a chat, then say what you want to build. The AI writes one bounded
-script at a time; you approve it by running one Skavur command.
+Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat, then say what you want to build. Download each script it makes and run the command it gives you:
 
-## 🧾 First audit
+| Command | What it does |
+|---|---|
+| `skavur audit` | Looks at your server, changes nothing |
+| `skavur build` | Makes one change |
+| `skavur emergency` | Repairs something that is broken |
+| `skavur preview build` | Shows you the script, runs nothing |
 
-Download [`first-audit.sh`](first-audit.sh) to Downloads, then:
+**Remember: Skavur runs the last script you downloaded.** It tells you which one before it starts. To run a specific file, add its path.
+
+## 👀 Good to know
+
+- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure, preview the script first, or ask a second AI to check it.
+- Skavur hides common kinds of passwords and keys in the output, but not all of them. Look before you paste output into a chat.
+- Run the commands yourself. Do not give an AI control of the terminal that runs Skavur.
+
+## 🔐 Check a download yourself
+
+Each release includes `SHA256SUMS`. Compare the line for your file with:
 
 ```powershell
-cd $HOME\Downloads
-skavur doctor
-skavur audit first-audit.sh
+# Windows
+(Get-FileHash .\skavur-windows-amd64.exe).Hash.ToLower()
 ```
 
-Success means `RESULT OK (receipt verified)` and saved evidence.
+```bash
+# Linux (on a Mac, use: shasum -a 256)
+sha256sum skavur-linux-amd64
+```
 
-## 🔐 Verify a download manually
+## 📜 Licence
 
-Download `SHA256SUMS` from the release alongside your platform binary
-and compare its SHA-256 hash with the value listed for that file.
+Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. You may copy and share the rules file and the guides unchanged, for use with Skavur. See [`LICENSE`](LICENSE).
