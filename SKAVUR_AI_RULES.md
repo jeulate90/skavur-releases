@@ -98,7 +98,8 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 - Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines. Repeating the same lane is allowed. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
-- Keep the whole run under 10 minutes. Skavur's limit is 15.
+- Keep the whole run under 10 minutes. At 15, Skavur asks the script to stop, gives it 30 seconds to undo its change, then stops everything it started.
+- Do not leave programs running in the background with `&` or `nohup`. Use a named systemd service. Skavur reports anything left running.
 - Keep live output short, about 60 lines. Save long details to the evidence file, but print the short facts the next step needs. You cannot open files on the server, so a path alone tells you nothing.
 - Check that each important command worked. Use `|| true` only with a comment that says why.
 - End with exactly one of these as the last line:
@@ -279,6 +280,7 @@ on_error() { # exit code, line, command
   fail "command failed at line $2 with exit $1: $3"
 }
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
+trap 'fail "stopped by the Skavur time limit" "split this into smaller steps"' TERM
 
 phase "PRECHECK"
 say "task=$TASK time=$TS"
