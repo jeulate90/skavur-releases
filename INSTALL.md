@@ -1,8 +1,8 @@
 # Set up Skavur
 
-Allow about half an hour the first time. Do the steps in order. Each one ends with what you should see.
+Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. (The 15-minute stranger test in the project docs starts from a prepared baseline: Tailscale already signed in on both machines and a fresh server waiting. It is not a promise for a first-ever setup.)
 
-**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Preview a script and name the file explicitly before a privileged run. Rollback is best-effort, not a guarantee; keep your own server backups.
+**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Preview a script and name the file explicitly before a privileged run. Rollback is best-effort, not a guarantee; keep your own server backups. In particular, copying a folder back does not remove files created after the backup, so directory changes need an archive backup and a verified restore, which the AI rules describe.
 
 ## 1. What you need
 
@@ -29,6 +29,26 @@ curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/inst
 ```
 
 Open a new terminal window afterwards.
+
+**Prefer to inspect first?** The one-liners above download a small installer script and run it immediately. The installer then downloads the Skavur binary and verifies its SHA-256 checksum before installing, but the installer script itself runs before you have seen it. To download, inspect, and only then run it:
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.ps1 -OutFile install.ps1
+Get-Content .\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Mac or Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh -o install.sh
+less install.sh
+sh install.sh
+```
+
+Read it before the last command. There is no published checksum for the installer script itself, so inspection is the check at that layer; the binary checksum verification inside it still runs either way. If anything in the script surprises you, stop and ask before running it.
 
 **Check:** `skavur version` prints a version number.
 
@@ -141,15 +161,18 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then run:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then, from your Downloads folder, preview it and run that exact file by name:
 
 ```text
-skavur audit
+skavur preview audit first-audit.sh
+skavur audit first-audit.sh
 ```
+
+Naming the file runs that script, not whatever you downloaded last. That is the habit to keep for build and emergency runs, which change the server as root.
 
 It reads the disk and memory on your server and changes nothing.
 
-**Check:** you see `LAST DOWNLOAD: "first-audit.sh"` and, at the end, `RESULT OK (receipt verified)`. You are ready to build.
+**Check:** at the end you see `RESULT OK (receipt verified)`. You are ready to build.
 
 ## 8. Every day
 

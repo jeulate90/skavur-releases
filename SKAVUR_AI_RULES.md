@@ -77,6 +77,19 @@ Remember: Skavur runs the last script you downloaded.
 To read the script first, without running it: skavur preview build
 ```
 
+For `build` and `emergency`, which run as root, do not rely on the
+last-download default alone. Tell the human to preview and then name the
+exact file, so a different download cannot be approved by accident:
+
+```text
+skavur preview build my_script_01.sh
+skavur build my_script_01.sh
+```
+
+Run those from the Downloads folder, or give the full path (see below).
+The bare command stays available for convenience and for audits, but the
+explicit filename is the recommended workflow for privileged changes.
+
 5. **What success looks like**: the exact final line to expect.
 
 Use `skavur audit` or `skavur emergency` when that is the lane. The command is the same on Windows, Mac and Linux. It is also the approval: it runs straight away with no further question.
@@ -300,6 +313,12 @@ for target in "${TARGETS[@]}"; do
   if [ -L "$real" ]; then
     fail "unresolved symlink at $real" "Check the target before trying again."
   fi
+  if [ -d "$real" ]; then
+    # cp -a of a folder merges on restore: files added later survive, and
+    # nothing proves the restored tree matches. Refuse; see the note below
+    # the template for the directory pattern.
+    fail "target is a directory: $real" "Back the directory up as an archive and verify the restore, or name the individual files."
+  fi
   n=$((n + 1))
   if [ -e "$real" ]; then
     cp -a -- "$real" "$BACKUP_DIR/$n"
@@ -328,7 +347,14 @@ facts
 say "SCRIPT RAN CORRECTLY - $SCOPE"
 ```
 
-Automatic undo covers the files in `TARGETS` and the undo steps you add. Package installs, database changes and deleted data need their own plan: dump the database first, and say plainly when something cannot be undone.
+Automatic undo covers the regular files in `TARGETS` and the undo steps you add. Package installs, database changes and deleted data need their own plan: dump the database first, and say plainly when something cannot be undone.
+
+**Directories are different.** The template refuses a directory target, because copying a folder back with `cp -a` merges into what is there: files created after the backup survive the "restore", and nothing checks the result. When a change really touches a directory:
+
+1. Archive it before the change, for example `tar -C / -czf "$BACKUP_DIR/dir.tar.gz" path/to/dir`, and record a file list with checksums (`find` plus `sha256sum`) in the evidence.
+2. Write the rollback to remove the changed tree and extract the archive in its place, never to merge over it. Guard the removal with the exact path, checked before the change.
+3. After any rollback, verify: compare the restored file list and checksums against the recorded ones, and prove the service works. A rollback that was not verified is a claim, not a recovery.
+4. If the directory is large, live, or holds a database, stop and use the application's own backup or a filesystem snapshot instead. Say so plainly.
 
 ## 🧾 9. Read the evidence
 
@@ -394,6 +420,7 @@ Keep this project card up to date. Give it to the human after each proven layer,
 ```text
 PROJECT CARD
 project: <name and goal in one sentence>
+repo: <repository and branch; deployed commit or tag; no secrets>
 server: <OS, main services, key folders; no secrets>
 proven: <layer - what the evidence showed - date>
 written, not proven: <layer>
@@ -407,7 +434,69 @@ undo: <backup or rollback path of the last change>
 
 If you receive a card, treat it as a claim, not proof. Start with a short audit of the parts you are about to rely on.
 
-## ✅ 13. Check before you send
+## 🌿 13. Git to production
+
+A script changes one thing once. A project lives in a Git repository, and
+the repository is the source of truth. The server runs what the repository
+proved, never a file that only exists on the server or in a chat.
+
+**Repository shape**
+
+- One repository per project. Code, docs, tests and deploy scripts live
+  together; secrets never do. No `.env` values, keys or tokens in Git,
+  ever, including in old commits.
+- The default branch is always deployable. Work happens on a short-lived
+  branch per layer, named for the change.
+- One source of truth per file. Generated or copied files say so at the
+  top and name their source; a parity check (CI or a script) fails when
+  copies drift. Never edit the copy.
+
+**Review before merge**
+
+- Every layer lands through a pull request or an equivalent recorded
+  review, even when one human and one AI wrote it.
+- The builder does not certify their own work. A different AI or person
+  reviews the diff and the test evidence before merge, and the verdict is
+  recorded on the pull request.
+- Tests run in CI on the pull request, not only on the builder's machine.
+  A red check blocks the merge; fixing the check by deleting it is a
+  finding, not a fix.
+
+**Commit-bound approval**
+
+- Approval names an exact commit. The deploy script states the full commit
+  SHA or release tag it will install, and the human approves that, not
+  "the latest".
+- The script verifies what it fetched matches the approved commit or the
+  published checksum before changing anything, and refuses on mismatch.
+- Evidence prints the deployed commit, version and binary checksum, so
+  anyone can later prove what is running.
+
+**Repository to server**
+
+- Deploy through Skavur like any other change: one bounded build script
+  that fetches the pinned commit or release artifact, verifies it, backs
+  up the current version, installs atomically, restarts only the affected
+  service, and proves the real result.
+- Never edit files directly on the server to "just fix it". If an
+  emergency forces it, commit the same change to the repository
+  immediately after and record why, or the next deploy silently reverts
+  the fix and nobody knows which version is real.
+- Configuration that differs per server lives in one named place, is
+  backed up before change, and is listed in the project card. Drift
+  between repository and server is a finding: audit for it, do not assume.
+
+**Rollback to a known-good commit**
+
+- Keep the previous release artifact and its checksum on the server.
+  Rollback is deploying the last proven commit again through the same
+  script, then re-proving doctor, health and one real task.
+- Tag releases. A tag never moves. If a release is bad, tag a new one;
+  never rewrite the old tag or the history other people already fetched.
+- Data migrations roll forward or restore from backup; code rollback alone
+  does not undo a database change. Say which one applies before deploying.
+
+## ✅ 14. Check before you send
 
 ```text
 [ ] Right lane, lane line matches the command, one purpose, new filename, LF line endings
@@ -417,6 +506,9 @@ If you receive a card, treat it as a claim, not proof. Start with a short audit 
 [ ] The real result is tested, not just the file change
 [ ] Short output, true facts, exact final line
 [ ] The human got: what, risk, undo, the short command, "last script you downloaded", expected line
+[ ] Privileged run: preview plus explicit filename, not the last-download default alone
+[ ] Directory change: archive backup, replace-not-merge rollback, verified restore
+[ ] Project work: branch, independent review, CI green, approval names the exact commit
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
