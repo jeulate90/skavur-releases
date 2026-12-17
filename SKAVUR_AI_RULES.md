@@ -288,7 +288,7 @@ phase "BACKUP"
 printf '#!/usr/bin/env bash\nset -eu\n' >"$ROLLBACK"
 n=0
 for target in "${TARGETS[@]}"; do
-  real="$(readlink -f -- "$target")"          # follow links to the real file
+  real="$(readlink -m -- "$target")"          # follow links; the folder may not exist yet
   n=$((n + 1))
   if [ -e "$real" ]; then
     cp -a -- "$real" "$BACKUP_DIR/$n"
