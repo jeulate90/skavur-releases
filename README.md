@@ -18,7 +18,15 @@ You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs
 4. **Prove.** Skavur runs the script on your server and returns the output with a signed receipt.
 5. **Continue.** Paste the result back to your AI and take the next step.
 
-Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
+## 🪜 The Skavur Method
+
+**Build like a team, operate as one.** You own the decisions. A Builder AI makes the change, a Reviewer AI challenges it, and an independent Auditor AI checks important work. Skavur returns signed evidence for the approved execution. A receipt proves the execution record, not that every claim in it is correct.
+
+For version-controlled projects, start with one authoritative repository. Work on a branch, push it for pull-request review, merge only when approved, then deploy the exact approved revision or artifact. Verify that the server's managed files and running service match it; keep secrets and live data separate.
+
+Use the AI providers you already have. Keep scripts and context small, spend tokens and compute where they matter, and move between models with a project card rather than starting over. Different providers can find different solutions and defects.
+
+Read [**THE SKAVUR METHOD**](SKAVUR_METHOD.md) for the complete Git/PR-to-server workflow, builder/reviewer/auditor prompts, resource efficiency and parity checks.
 
 ## 🎓 New here? Start with Skavur Academy
 
@@ -40,7 +48,7 @@ Mac or Linux:
 curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh | sh
 ```
 
-The installer checks the download against its published SHA-256 hash before it installs anything, and keeps your previous version.
+The installer checks the downloaded binary against the published SHA-256 hash and keeps a copy of the previous version if present. A matching checksum is not a guarantee of safe software; review the installer and trust the release source before running it.
 
 ## 🛠️ Connect your server
 
@@ -57,13 +65,13 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur emergency` | Repairs something that is broken |
 | `skavur preview build` | Shows you the script, runs nothing |
 
-**Remember: Skavur runs the last script you downloaded.** It tells you which one before it starts. To run a specific file, add its path.
+**Without a filename, Skavur selects the newest eligible script in your Downloads folder.** The command is your approval and starts without another question. For an exact reviewed script, preview and run the same named file. See [the method](SKAVUR_METHOD.md).
 
 ## 👀 Good to know
 
-- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure, preview the script first, or ask a second AI to check it.
+- Paired build and emergency scripts run as root, so they can make powerful changes. Review them first; a lane label alone does not enforce the proposed scope. A second AI can help, but you approve the script.
 - Skavur hides common kinds of passwords and keys in the output, but not all of them. Look before you paste output into a chat.
-- Run the commands yourself. Do not give an AI control of the terminal that runs Skavur.
+- Run the approval commands yourself. Do not give an AI control of the approval terminal or keys. An auditor may independently test in a separate authorised environment. A backup and a verified receipt are not substitutes for proving recovery and the actual result.
 
 ## 🔐 Check a download yourself
 
@@ -81,4 +89,4 @@ sha256sum skavur-linux-amd64
 
 ## 📜 Licence
 
-Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. You may copy and share the rules file and the guides unchanged, for use with Skavur. See [`LICENSE`](LICENSE).
+Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. You may copy and share the listed public rules file and guides unchanged, for use with Skavur. See [`LICENSE`](LICENSE).
