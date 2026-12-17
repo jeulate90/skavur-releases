@@ -1,8 +1,8 @@
 # Set up Skavur
 
-Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. (The 15-minute stranger test in the project docs starts from a prepared baseline: Tailscale already signed in on both machines and a fresh server waiting. It is not a promise for a first-ever setup.)
+Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. When a box has several lines, copy and run them one at a time, from top to bottom.
 
-**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Preview a script and name the file explicitly before a privileged run. Rollback is best-effort, not a guarantee; keep your own server backups. In particular, copying a folder back does not remove files created after the backup, so directory changes need an archive backup and a verified restore, which the AI rules describe.
+**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
 
 ## 1. What you need
 
@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/inst
 
 Open a new terminal window afterwards.
 
-**Prefer to inspect first?** The one-liners above download a small installer script and run it immediately. The installer then downloads the Skavur binary and verifies its SHA-256 checksum before installing, but the installer script itself runs before you have seen it. To download, inspect, and only then run it:
+**Prefer to inspect first?** The commands above download a small installer script and run it straight away. The installer checks the Skavur program against its published SHA-256 hash, but nothing checks the installer script itself. To read it before it runs:
 
 Windows, in PowerShell:
 
@@ -48,7 +48,7 @@ less install.sh
 sh install.sh
 ```
 
-Read it before the last command. There is no published checksum for the installer script itself, so inspection is the check at that layer; the binary checksum verification inside it still runs either way. If anything in the script surprises you, stop and ask before running it.
+Read it before the last command. On Mac or Linux, press `q` to close `less`. If anything in it surprises you, stop and ask.
 
 **Check:** `skavur version` prints a version number.
 
@@ -168,9 +168,7 @@ skavur preview audit first-audit.sh
 skavur audit first-audit.sh
 ```
 
-Naming the file runs that script, not whatever you downloaded last. That is the habit to keep for build and emergency runs, which change the server as root.
-
-It reads the disk and memory on your server and changes nothing.
+The script reads the disk and memory on your server and changes nothing.
 
 **Check:** at the end you see `RESULT OK (receipt verified)`. You are ready to build.
 
@@ -178,7 +176,7 @@ It reads the disk and memory on your server and changes nothing.
 
 Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
 
-**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away. For build and emergency, preview first and add the filename to run that exact file.
+**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away. Build and emergency scripts run as root, so preview them first and then name the file, as in step 7. That way you run exactly the script you read.
 
 ```text
 skavur preview build   read the script, run nothing
@@ -189,7 +187,7 @@ skavur doctor          check the connection
 skavur history         your last 20 runs
 ```
 
-To run a specific file, add its path. The result is copied to your clipboard, ready to paste back to your AI.
+From outside your Downloads folder, give the full path to the file. The result is copied to your clipboard, ready to paste back to your AI.
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
 

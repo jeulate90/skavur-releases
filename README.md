@@ -8,7 +8,7 @@ Skavur is a tool for building real software with AI, on your own server. It is m
 
 You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs the ones you approve and shows you proof of what happened.
 
-> **Status: invited beta, v1.7.1 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Unassisted public beta, native Mac client and restore drill are not yet proven.
+> **Status: invited beta, v1.7.1 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
 
 ## 🪜 How it works
 
@@ -57,15 +57,14 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur emergency` | Repairs something that is broken |
 | `skavur preview build` | Shows you the script, runs nothing |
 
-**Remember: Skavur runs the last script you downloaded.** It tells you which one before it starts. To run a specific file, add its path.
+**Remember: Skavur runs the last script you downloaded.** It tells you which one before it starts. For build and emergency, preview the script and name the file, so you run exactly the one you read: `skavur build my_script_01.sh`, from your Downloads folder.
 
 ## 👀 Good to know
 
-- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure, preview the script first, or ask a second AI to check it.
+- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure about a script, ask a second AI to check it.
 - Skavur hides common kinds of passwords and keys in the output, but not all of them. Look before you paste output into a chat.
 - Run the commands yourself. Do not give an AI control of the terminal that runs Skavur.
-- For build and emergency, preview first and name the file explicitly when it matters; the bare command runs your last download.
-- Rollback is best-effort, not a guarantee: scripts back up what they declare, and a failed or interrupted change may need manual repair. Keep your own server backups.
+- Undo is not guaranteed. Scripts back up the files they say they will change, but a failed or interrupted change may need repair by hand. Keep your own server backups.
 
 ## 🔐 Check a download yourself
 
@@ -83,4 +82,4 @@ sha256sum skavur-linux-amd64
 
 ## 📜 Licence
 
-Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. You may copy and share the rules file and the guides unchanged, for use with Skavur. See [`LICENSE`](LICENSE).
+Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide.

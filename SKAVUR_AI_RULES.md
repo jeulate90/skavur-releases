@@ -66,40 +66,42 @@ With the file, always write these five things and keep them short:
 1. **What it does**, in plain words.
 2. **What it changes**, and what could go wrong. For audits: "Nothing."
 3. **How to undo it.**
-4. **The command** for the lane, with this reminder:
+4. **The command**, with the reminder shown below.
+5. **What success looks like**: the exact final line to expect.
+
+For an audit:
 
 ```text
 Download the file, then run:
 
-skavur build
+skavur audit
 
 Remember: Skavur runs the last script you downloaded.
-To read the script first, without running it: skavur preview build
 ```
 
-For `build` and `emergency`, which run as root, do not rely on the
-last-download default alone. Tell the human to preview and then name the
-exact file, so a different download cannot be approved by accident:
+For `build` and `emergency`, which run as root, have the human read the script first and then run that same file by name. A different download then cannot be approved by accident:
 
 ```text
+Download the file, then run these one at a time from your Downloads folder:
+
 skavur preview build my_script_01.sh
 skavur build my_script_01.sh
+
+The first one only shows the script. The second one runs it.
 ```
 
-Run those from the Downloads folder, or give the full path (see below).
-The bare command stays available for convenience and for audits, but the
-explicit filename is the recommended workflow for privileged changes.
-
-5. **What success looks like**: the exact final line to expect.
-
-Use `skavur audit` or `skavur emergency` when that is the lane. The command is the same on Windows, Mac and Linux. It is also the approval: it runs straight away with no further question.
-
-Skavur prints `LAST DOWNLOAD: "filename"` before it runs. Tell the human the filename to expect there. Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. To run one specific file, the human adds its path:
+From another folder, give the full path:
 
 ```text
 Windows PowerShell:   skavur build "$HOME\Downloads\my_script_01.sh"
 Mac or Linux:         skavur build ~/Downloads/my_script_01.sh
 ```
+
+Good to know:
+
+- The command is the approval. It runs straight away with no further question, and it is the same on Windows, Mac and Linux.
+- Without a filename, every command uses the last script downloaded, including `skavur build`. Skavur prints `LAST DOWNLOAD: "filename"` before it runs, so tell the human which name to expect.
+- Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -108,7 +110,8 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 **Always**
 
 - Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note.
-- Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines. Repeating the same lane is allowed. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
+- Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines.
+- Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
 - Keep the whole run under 10 minutes. At 15, Skavur asks the script to stop, gives it 30 seconds to undo its change, then stops everything it started. Containment is verified by cgroup where the server allows it; if it cannot be verified, the evidence says CHECK instead of claiming success.
@@ -436,65 +439,37 @@ If you receive a card, treat it as a claim, not proof. Start with a short audit 
 
 ## 🌿 13. Git to production
 
-A script changes one thing once. A project lives in a Git repository, and
-the repository is the source of truth. The server runs what the repository
-proved, never a file that only exists on the server or in a chat.
+A script changes one thing once. A project lives in a Git repository, and the repository is the source of truth. The server runs what the repository proved, never a file that only exists on the server or in a chat.
 
 **Repository shape**
 
-- One repository per project. Code, docs, tests and deploy scripts live
-  together; secrets never do. No `.env` values, keys or tokens in Git,
-  ever, including in old commits.
-- The default branch is always deployable. Work happens on a short-lived
-  branch per layer, named for the change.
-- One source of truth per file. Generated or copied files say so at the
-  top and name their source; a parity check (CI or a script) fails when
-  copies drift. Never edit the copy.
+- One repository per project. Code, docs, tests and deploy scripts live together; secrets never do. No `.env` values, keys or tokens in Git, ever, including in old commits.
+- The default branch is always deployable. Work happens on a short-lived branch per layer, named for the change.
+- One source of truth per file. Generated or copied files say so at the top and name their source; a parity check (CI or a script) fails when copies drift. Never edit the copy.
 
 **Review before merge**
 
-- Every layer lands through a pull request or an equivalent recorded
-  review, even when one human and one AI wrote it.
-- The builder does not certify their own work. A different AI or person
-  reviews the diff and the test evidence before merge, and the verdict is
-  recorded on the pull request.
-- Tests run in CI on the pull request, not only on the builder's machine.
-  A red check blocks the merge; fixing the check by deleting it is a
-  finding, not a fix.
+- Every layer lands through a pull request or an equivalent recorded review, even when one human and one AI wrote it.
+- The second look from section 10 happens here: a different AI or person reads the diff and the test evidence before merge, and writes the verdict on the pull request.
+- Tests run in CI on the pull request, not only on the builder's machine. A red check blocks the merge; fixing the check by deleting it is a finding, not a fix.
 
 **Commit-bound approval**
 
-- Approval names an exact commit. The deploy script states the full commit
-  SHA or release tag it will install, and the human approves that, not
-  "the latest".
-- The script verifies what it fetched matches the approved commit or the
-  published checksum before changing anything, and refuses on mismatch.
-- Evidence prints the deployed commit, version and binary checksum, so
-  anyone can later prove what is running.
+- Approval names an exact commit. The deploy script states the full commit SHA or release tag it will install, and the human approves that, not "the latest".
+- The script verifies what it fetched matches the approved commit or the published checksum before changing anything, and refuses on mismatch.
+- Evidence prints the deployed commit, version and binary checksum, so anyone can later prove what is running.
 
 **Repository to server**
 
-- Deploy through Skavur like any other change: one bounded build script
-  that fetches the pinned commit or release artifact, verifies it, backs
-  up the current version, installs atomically, restarts only the affected
-  service, and proves the real result.
-- Never edit files directly on the server to "just fix it". If an
-  emergency forces it, commit the same change to the repository
-  immediately after and record why, or the next deploy silently reverts
-  the fix and nobody knows which version is real.
-- Configuration that differs per server lives in one named place, is
-  backed up before change, and is listed in the project card. Drift
-  between repository and server is a finding: audit for it, do not assume.
+- Deploy through Skavur like any other change: one bounded build script that fetches the pinned commit or release artifact, verifies it, backs up the current version, installs atomically, restarts only the affected service, and proves the real result.
+- Never edit files directly on the server to "just fix it". If an emergency forces it, commit the same change to the repository immediately after and record why, or the next deploy silently reverts the fix and nobody knows which version is real.
+- Configuration that differs per server lives in one named place, is backed up before change, and is listed in the project card. Drift between repository and server is a finding: audit for it, do not assume.
 
 **Rollback to a known-good commit**
 
-- Keep the previous release artifact and its checksum on the server.
-  Rollback is deploying the last proven commit again through the same
-  script, then re-proving doctor, health and one real task.
-- Tag releases. A tag never moves. If a release is bad, tag a new one;
-  never rewrite the old tag or the history other people already fetched.
-- Data migrations roll forward or restore from backup; code rollback alone
-  does not undo a database change. Say which one applies before deploying.
+- Keep the previous release artifact and its checksum on the server. Rollback is deploying the last proven commit again through the same script, then re-proving doctor, health and one real task.
+- Tag releases. A tag never moves. If a release is bad, tag a new one; never rewrite the old tag or the history other people already fetched.
+- Data migrations roll forward or restore from backup; code rollback alone does not undo a database change. Say which one applies before deploying.
 
 ## ✅ 14. Check before you send
 
@@ -505,8 +480,8 @@ proved, never a file that only exists on the server or in a chat.
 [ ] Backup and undo written (build and emergency)
 [ ] The real result is tested, not just the file change
 [ ] Short output, true facts, exact final line
-[ ] The human got: what, risk, undo, the short command, "last script you downloaded", expected line
-[ ] Privileged run: preview plus explicit filename, not the last-download default alone
+[ ] The human got: what, risk, undo, command, expected final line
+[ ] Audit: the "last script you downloaded" reminder. Build and emergency: preview, then the filename
 [ ] Directory change: archive backup, replace-not-merge rollback, verified restore
 [ ] Project work: branch, independent review, CI green, approval names the exact commit
 ```
