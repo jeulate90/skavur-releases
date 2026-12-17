@@ -59,7 +59,7 @@ If a check truly needs root, write a read-only script for the `build` lane. Star
 
 Attach **one downloadable file**. Do not paste the script into the chat. If you cannot create files, say so, give the complete script in one code block, and tell the human which filename to save it as.
 
-Filename: `.sh`, or `.txt` if your chat cannot make `.sh`. Use only letters, digits, `.`, `_` and `-`. No spaces or quotes. Use a new, descriptive name every time, such as `audit_disk_space_01.sh`. Save with Linux line endings (LF). Skavur refuses Windows line endings.
+Filename: `.sh`, or `.txt` if your chat cannot make `.sh`. Use only letters, digits, `.`, `_` and `-`. No spaces or quotes. Use a new, descriptive name every time, such as `audit_disk_space_01.sh`. Save with Linux line endings (LF). Skavur refuses Windows line endings (CRLF) anywhere in the file.
 
 With the file, always write these five things and keep them short:
 
@@ -95,7 +95,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 **Always**
 
 - Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note.
-- Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. Use one lane line only, in the first 10 lines. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
+- Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines. Repeating the same lane is allowed. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
 - Keep the whole run under 10 minutes. Skavur's limit is 15.
@@ -290,6 +290,9 @@ printf '#!/usr/bin/env bash\nset -eu\n' >"$ROLLBACK"
 n=0
 for target in "${TARGETS[@]}"; do
   real="$(readlink -m -- "$target")"          # follow links; the folder may not exist yet
+  if [ -L "$real" ]; then
+    fail "unresolved symlink at $real" "Check the target before trying again."
+  fi
   n=$((n + 1))
   if [ -e "$real" ]; then
     cp -a -- "$real" "$BACKUP_DIR/$n"
