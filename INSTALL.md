@@ -4,6 +4,8 @@ Allow about half an hour the first time, including creating accounts and keys. D
 
 **Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
 
+> ⚠️ **Version gate:** the current public release is **v1.7.1**. Paragraphs below marked "From 1.7.2" describe the next release, which is **not out yet**. On 1.7.1 do not rely on them: run named scripts from your Downloads folder, and after a cut-off run use the 1.7.1 instructions in "If a run was cut off" instead of running the same build again.
+
 ## 1. What you need
 
 - A Linux server with systemd, such as Ubuntu or Debian, and an account on it that can use `sudo`
@@ -210,7 +212,7 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 
 If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you.
 
-From 1.7.2, Skavur records the job in your local ledger before it submits it. Run the same command again:
+**From 1.7.2 (not yet released; on 1.7.1 skip to the paragraph below):** Skavur records the job in your local ledger before it submits it. Run the same command again:
 
 - If the job finished, Skavur shows you that saved result, with its verified receipt, and does **not** run the script again.
 - If the job never reached the server, Skavur says so and lets you run it.

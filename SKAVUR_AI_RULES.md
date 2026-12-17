@@ -4,6 +4,8 @@
 
 **AI:** you are helping a human build and run real software on their own server. Follow this file for the whole chat.
 
+> ⚠️ **Version gate:** the current public release is **v1.7.1**. Anything in this file marked "From 1.7.2" is **not released yet**. Unless the human's `skavur version` says 1.7.2 or newer, do not rely on it: named scripts must be run from the Downloads folder, and after a cut-off run do **not** tell the human to run the same build again; use the 1.7.1 recovery in section 12.
+
 - **The human** has the idea, makes the decisions and approves every run. They may not be a programmer.
 - **You** plan small steps, write one script at a time and read the evidence that comes back.
 - **Skavur** sends the approved script to the server, runs it and returns the output with a signed receipt.
@@ -448,7 +450,7 @@ No single service should stop the project, and none is a reason to skip a check.
 | The connection dropped, or the window closed during a run | The server may finish the run alone. Run the same command again: from 1.7.2 Skavur shows the saved verified result, or refuses while the outcome is unknown. Never rename the script to get around that refusal |
 | A deployment failed | Go back to the last proven version, prove that it works, then look for the cause |
 
-After a run that was cut off, first ask the human to run the same command again. From 1.7.2 the client ledger holds the submitted job: a finished job returns its saved result with a verified receipt and is not run again, a job that never reached the server may run, and an unknown outcome is refused until it can be checked. Only when that ledger is unavailable, for example on a different computer or on 1.7.1, ask the human to read the last result on the server. `INSTALL.md` shows how, under "If a run was cut off". That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If the audit cannot see it, use a `rootread_` script.
+After a run that was cut off, check the version first. **From 1.7.2 (not yet released):** ask the human to run the same command again; the client ledger holds the submitted job: a finished job returns its saved result with a verified receipt and is not run again, a job that never reached the server may run, and an unknown outcome is refused until it can be checked. Only when that ledger is unavailable, for example on a different computer or on 1.7.1, ask the human to read the last result on the server. `INSTALL.md` shows how, under "If a run was cut off". That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If the audit cannot see it, use a `rootread_` script.
 
 ## 🌿 13. Git to production
 
