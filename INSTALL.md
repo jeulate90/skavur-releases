@@ -178,6 +178,8 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 | `approval signature invalid` | Check the approval key in step 5. Also check that the clocks on both machines are right |
 | `MISSING tailscale` in doctor | The `tailscale` command is not available in your terminal. On a Mac, turn on its command line tool in the Tailscale app |
 | `VERSION DRIFT` | Your computer and server have different versions. Update both |
+| `this script says it is for ...` | Your last download is for another command, or it is the wrong file. Use the command your AI gave you, or download the right script |
+| `Windows line endings` | Ask your AI to save the script again with Linux line endings (LF) |
 | `already ran` | Download the new script first, or add the filename to repeat the old one |
 | `the download ... is not finished` | Your browser is holding the file. Choose to keep it |
 | No output | On the server, run `systemctl status skavur` |

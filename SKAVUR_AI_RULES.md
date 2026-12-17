@@ -59,7 +59,7 @@ If a check truly needs root, write a read-only script for the `build` lane. Star
 
 Attach **one downloadable file**. Do not paste the script into the chat. If you cannot create files, say so, give the complete script in one code block, and tell the human which filename to save it as.
 
-Filename: `.sh`, or `.txt` if your chat cannot make `.sh`. Use only letters, digits, `.`, `_` and `-`. No spaces or quotes. Use a new, descriptive name every time, such as `audit_disk_space_01.sh`. Save with Linux line endings (LF).
+Filename: `.sh`, or `.txt` if your chat cannot make `.sh`. Use only letters, digits, `.`, `_` and `-`. No spaces or quotes. Use a new, descriptive name every time, such as `audit_disk_space_01.sh`. Save with Linux line endings (LF). Skavur refuses Windows line endings.
 
 With the file, always write these five things and keep them short:
 
@@ -94,7 +94,8 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 **Always**
 
-- Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
+- Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note.
+- Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. Use one lane line only, in the first 10 lines. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
 - Keep the whole run under 10 minutes. Skavur's limit is 15.
@@ -218,7 +219,7 @@ It backs up first, and undoes its own change if anything fails. Until you write 
 
 ```bash
 #!/usr/bin/env bash
-# lane: build (runs as root)
+# lane: build (runs as root; write "# lane: emergency" for skavur emergency)
 set -Eeuo pipefail
 
 TASK="replace-with-short-name"        # letters, digits and - only
@@ -399,7 +400,7 @@ If you receive a card, treat it as a claim, not proof. Start with a short audit 
 ## 13. Check before you send
 
 ```text
-[ ] Right lane, one purpose, new filename, LF line endings
+[ ] Right lane, lane line matches the command, one purpose, new filename, LF line endings
 [ ] Nothing guessed that an audit could answer
 [ ] No secrets in the script or its output
 [ ] Backup and undo written (build and emergency)
