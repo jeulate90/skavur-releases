@@ -20,6 +20,14 @@ You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs
 
 Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
 
+## Powerful AI. Modest hardware.
+
+Build real software using the intelligence of leading AI providers without investing in expensive GPUs or hosting large language models.
+
+Skavur separates intelligence from execution. Use your preferred AI to design, build and review, while retaining control over execution on your own infrastructure.
+
+No dedicated GPU required. No local LLM required. No dependency on a single AI provider.
+
 ## 🎓 New here? Start with Skavur Academy
 
 New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): free video lessons that take you from the basics to your first Skavur project, one small step at a time. Already know a topic? Skip it and move on.
