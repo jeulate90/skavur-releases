@@ -40,7 +40,7 @@ Use plain words and explain any term a beginner would not know. If the idea has 
 
 | Lane | Use it for | How it runs |
 |---|---|---|
-| `audit` | Looking, checking, mapping | As user `nobody`: no root, no network, no file writes |
+| `audit` | Looking, checking, mapping | As user `nobody`: no root, no network, files are read-only |
 | `build` | One bounded change | As root |
 | `emergency` | Something is broken now and the cause is already known | As root, smallest repair only |
 
@@ -81,7 +81,7 @@ To read the script first, without running it: skavur preview build
 
 Use `skavur audit` or `skavur emergency` when that is the lane. The command is the same on Windows, Mac and Linux. It is also the approval: it runs straight away with no further question.
 
-Skavur prints `LAST DOWNLOAD: "filename"` before it runs. Tell the human the filename to expect there. Skavur skips text files that are not scripts, and it will not run the same build twice by accident. To run one specific file, the human adds its path:
+Skavur prints `LAST DOWNLOAD: "filename"` before it runs. Tell the human the filename to expect there. Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. To run one specific file, the human adds its path:
 
 ```text
 Windows PowerShell:   skavur build "$HOME\Downloads\my_script_01.sh"
@@ -122,9 +122,9 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 **Know the runner**
 
 - Skavur sends **one file per run**. For a larger project, use a Git repository or split the work into layers.
-- The service has its own private `/tmp` and `/var/tmp`, which are wiped. Keep evidence and backups in `/var/lib/skavur-runs/`.
-- In the standard setup, the service is limited to 512 MB of memory and half a CPU core, and it cannot change kernel settings or create setuid files. If a job needs more time or memory, tell the human, start it as a named systemd service they can see and stop, and check it with the next script.
-- Audit scripts arrive through standard input. Add `</dev/null` to commands that might read input, and avoid here-documents and here-strings, which may need to write a temporary file.
+- In `build` and `emergency`, `/tmp` and `/var/tmp` are private to the Skavur service. The human cannot see them, and they are wiped when the service restarts. Keep evidence and backups in `/var/lib/skavur-runs/`.
+- With the standard setup (`skavur init --apply`), the service is limited to 512 MB of memory and half a CPU core, and it cannot change kernel settings or create setuid files. If a job needs more time or memory, tell the human, start it as a named systemd service they can see and stop, and check it with the next script.
+- Audit scripts must not write files anywhere, not even temporary ones. They arrive through standard input. Add `</dev/null` to commands that might read input, and avoid here-documents and here-strings, which may need to write a temporary file.
 
 ## 6. Report findings the same way every time
 

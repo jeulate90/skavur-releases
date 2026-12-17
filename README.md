@@ -1,5 +1,7 @@
 # 🐦‍⬛ Skavur
 
+<p align="center"><img src="assets/skavur-raven-logo.jpg" width="520" alt="Skavur raven logo. Engineering with AI."></p>
+
 Engineering with AI. Human vision. Artificial intelligence. Proven results.
 
 Build like a team. Operate as one.
