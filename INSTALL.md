@@ -161,7 +161,7 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then, from your Downloads folder, preview it and run that exact file by name:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview it and run that exact file by name. From 1.7.2, a bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
 
 ```text
 skavur preview audit first-audit.sh
@@ -187,7 +187,7 @@ skavur doctor          check the connection
 skavur history         your last 20 runs
 ```
 
-From outside your Downloads folder, give the full path to the file. The result is copied to your clipboard, ready to paste back to your AI.
+From 1.7.2, naming a script works from any folder: a bare filename is looked up in your current folder first, then in Downloads, and Skavur prints the full path it picked. Give a full path only when the file lives somewhere else. The result is copied to your clipboard, ready to paste back to your AI.
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
 
@@ -208,15 +208,22 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 
 ## If a run was cut off
 
-If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you. **Do not run it again yet**, because the same change could be made twice.
+If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you.
 
-On the server, read the last finished result:
+From 1.7.2, Skavur records the job in your local ledger before it submits it. Run the same command again:
+
+- If the job finished, Skavur shows you that saved result, with its verified receipt, and does **not** run the script again.
+- If the job never reached the server, Skavur says so and lets you run it.
+- If the outcome is unknown, Skavur refuses and explains. Wait, then try the same command again so it can check once more. Do not rename the script to get around the refusal, because the same change could be made twice.
+- Audits are never blocked this way. They change nothing, so they always run fresh.
+
+On 1.7.1, or if you no longer have the computer and ledger that submitted the job, read the last finished result on the server instead:
 
 ```bash
 sudo sh -c 'cat "$(ls -t /var/log/skavur/*.evidence | head -n 1)"'
 ```
 
-**Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. If you see an older script, yours has not finished or never arrived. Wait 15 minutes, the longest a script may run, and look again.
+**Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If you see an older script, yours has not finished or never arrived. Wait 15 minutes, the longest a script may run, and look again.
 
 ## Update
 

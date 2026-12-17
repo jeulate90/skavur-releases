@@ -2,7 +2,7 @@
 
 Build it together. You decide, AI writes, your server proves it.
 
-A free path from zero computer knowledge to your first Skavur project, in plain English. Each lesson has a short goal, something to watch or read, an exercise and a test. The videos are made by other teachers and are free to watch. Skip any lesson whose test you can already pass.
+A free path of 23 lessons from zero computer knowledge to your first Skavur project, in plain English. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
 
 Practise on a spare computer or a virtual machine you can throw away, never on a machine that holds the only copy of important files.
 
@@ -166,7 +166,7 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
 - **Objective:** run a harmless read-only audit and understand the signed receipt as proof.
 - **Video:** coming soon.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), step 7.
-- **Exercise:** download [`first-audit.sh`](first-audit.sh). From your Downloads folder, run `skavur preview audit first-audit.sh` to read it, then `skavur audit first-audit.sh` to run it.
+- **Exercise:** download [`first-audit.sh`](first-audit.sh). Run `skavur preview audit first-audit.sh` to read it, then `skavur audit first-audit.sh` to run it. From 1.7.2, a bare filename is found in your current folder first, then Downloads, so this works from any folder; Skavur prints the full path it picked.
 - **Complete when:** you see `RESULT OK (receipt verified)` and `skavur history` lists the run. An OK without a verified receipt does not count.
 
 ### 🚀 22. First build project with AI
@@ -183,7 +183,7 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
 - **Remember:**
   - AI limited? Give the rules file and your project card to another AI.
   - GitHub limited? Save your work on your own computer and push later. Do not put it on the server before it is tested and reviewed.
-  - Connection dropped during a run? Read the result on the server before you run anything again.
+  - Connection dropped during a run? From 1.7.2, run the same command again: Skavur shows the saved result if the job finished, and refuses if the outcome is unknown. It does not run the same build twice.
   - A change failed? Go back to the last version that worked.
 - **Exercise:** ask your AI for the project card of your lesson 22 project. Open a different AI, give it the rules file and the card, and ask it to continue with a short audit.
 - **Find your builder and your checker:** give two AIs the same small task and the rules file. Then give each one the other's script and ask, "What is wrong or not proven here?" Write down:
