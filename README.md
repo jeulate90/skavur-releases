@@ -10,22 +10,6 @@ You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs
 
 > **Status: invited beta, v1.7.1 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Unassisted public beta, native Mac client and restore drill are not yet proven.
 
-## ✅ Validation status (2026-12-17)
-
-Proven:
-
-- v1.7.1 is published here with five platform binaries and `SHA256SUMS`; all five hashes verify, and the public assets match the private release build byte for byte.
-- Linux installer: fresh install and upgrade rerun both pass checksum verification and report `skavur 1.7.1`.
-- Windows installer: fresh install verifies its SHA-256, `skavur doctor` reports OK against a paired Linux server running 1.7.1, and the first audit script succeeds with a verified signed receipt.
-- Backup: the reference server's recovery backup now includes the Skavur paths, and a fresh encrypted archive containing them was created, checksum-verified and copied off-server.
-
-Not yet proven:
-
-- Native macOS client run.
-- Independent stranger installation without help.
-- Restore drill from the encrypted backup.
-- Windows installer upgrade rerun.
-
 ## 🪜 How it works
 
 1. **Ask.** Give your AI the Skavur rules file and say what you want to build.
