@@ -186,7 +186,14 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
   - Connection dropped during a run? Read the result on the server before you run anything again.
   - A change failed? Go back to the last version that worked.
 - **Exercise:** ask your AI for the project card of your lesson 22 project. Open a different AI, give it the rules file and the card, and ask it to continue with a short audit.
-- **Complete when:** the second AI names the right next step without you explaining the project again.
+- **Find your builder and your checker:** give two AIs the same small task and the rules file. Then give each one the other's script and ask, "What is wrong or not proven here?" Write down:
+  - Which script was easier to understand?
+  - Which one worked the first time?
+  - Which AI found real mistakes, and which one only said "looks good"?
+  - Which one admitted what it did not know?
+
+  One AI may be better at building and another at checking. Use each for what it does best, and repeat the test now and then, because AIs change.
+- **Complete when:** the second AI names the right next step without you explaining the project again, and you can say which AI you would trust to build, which one to check, and why.
 
 ## 🎓 Graduation test
 
