@@ -20,13 +20,11 @@ You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs
 
 Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
 
-## Powerful AI. Modest hardware.
+## 💡 Powerful AI, modest hardware
 
-Build real software using the intelligence of leading AI providers without investing in expensive GPUs or hosting large language models.
+You do not need an expensive graphics card or your own AI model. The AI you already use does the thinking, and a small Linux server does the work.
 
-Skavur separates intelligence from execution. Use your preferred AI to design, build and review, while retaining control over execution on your own infrastructure.
-
-No dedicated GPU required. No local LLM required. No dependency on a single AI provider.
+Use any AI chat, and switch when you want. Free plans work too, but they have daily limits. What you paste into a chat goes to that AI company, so keep private data out of it.
 
 ## 🎓 New here? Start with Skavur Academy
 
