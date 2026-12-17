@@ -20,6 +20,10 @@ You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs
 
 Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
 
+## 🎓 New here? Start with Skavur Academy
+
+New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): free video lessons that take you from the basics to your first Skavur project, one small step at a time. Already know a topic? Skip it and move on.
+
 ## 🚀 Install
 
 You need a Linux server, your own computer and a free [Tailscale](https://tailscale.com) account.
