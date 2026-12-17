@@ -4,7 +4,7 @@ $repo = "jeulate90/skavur-releases"
 # Private distribution: set $env:SKAVUR_BASE_URL to an invite-bundle or
 # Nordvaekst-hosted directory containing the binaries + SHA256SUMS.
 # Checksum verification below is never skipped, whatever the source.
-$base = if ($env:SKAVUR_BASE_URL) { $env:SKAVUR_BASE_URL } else { "https://github.com/$repo/releases/latest/download" }
+$base = if ($env:SKAVUR_BASE_URL) { $env:SKAVUR_BASE_URL } else { "https://github.com/$repo/releases/download/v1.7.2" }
 $dest = "$env:USERPROFILE\bin"
 New-Item -ItemType Directory -Force $dest | Out-Null
 $tmp = Join-Path $env:TEMP ("skavur-" + [guid]::NewGuid().ToString("N"))

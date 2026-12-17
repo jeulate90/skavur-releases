@@ -9,7 +9,7 @@ BIN="skavur-${OS}-${ARCH}"
 # Private distribution: set SKAVUR_BASE_URL to an invite-bundle or
 # Nordvaekst-hosted directory containing the binaries + SHA256SUMS.
 # Checksum verification below is never skipped, whatever the source.
-BASE="${SKAVUR_BASE_URL:-https://github.com/${REPO}/releases/latest/download}"
+BASE="${SKAVUR_BASE_URL:-https://github.com/${REPO}/releases/download/v1.7.2}"
 DEST="${HOME}/.local/bin"
 mkdir -p "$DEST"
 TMP=$(mktemp -d)

@@ -8,7 +8,7 @@ Skavur is a tool for building real software with AI, on your own server. It is m
 
 You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs the ones you approve and shows you proof of what happened.
 
-> **Status: invited beta, v1.7.1 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
+> **Status: invited beta, v1.7.2 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
 
 ## 🪜 How it works
 

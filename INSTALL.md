@@ -2,9 +2,7 @@
 
 Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. When a box has several lines, copy and run them one at a time, from top to bottom.
 
-**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
-
-> ⚠️ **Version gate:** the current public release is **v1.7.1**. Paragraphs below marked "From 1.7.2" describe the next release, which is **not out yet**. On 1.7.1 do not rely on them: run named scripts from your Downloads folder, and after a cut-off run use the 1.7.1 instructions in "If a run was cut off" instead of running the same build again.
+**Use a spare server or virtual machine first.** Skavur v1.7.2 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
 
 ## 1. What you need
 
@@ -52,7 +50,7 @@ sh install.sh
 
 Read it before the last command. On Mac or Linux, press `q` to close `less`. If anything in it surprises you, stop and ask.
 
-**Check:** `skavur version` prints a version number.
+**Check:** `skavur version` prints `skavur 1.7.2` followed by your platform.
 
 If a Mac or Linux computer says `command not found`, run this once and open a new terminal (on Linux with bash, use `~/.bashrc`):
 
@@ -99,7 +97,7 @@ Sign in to your server and run:
 
 ```bash
 case "$(uname -m)" in x86_64) A=amd64 ;; aarch64) A=arm64 ;; esac
-VERSION=v1.7.1
+VERSION=v1.7.2
 U=https://github.com/jeulate90/skavur-releases/releases/download/$VERSION
 cd "$(mktemp -d)"
 curl -fsSLO "$U/skavur-linux-$A"
@@ -163,7 +161,7 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview it and run that exact file by name. From 1.7.2, a bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
 
 ```text
 skavur preview audit first-audit.sh
@@ -189,7 +187,7 @@ skavur doctor          check the connection
 skavur history         your last 20 runs
 ```
 
-From 1.7.2, naming a script works from any folder: a bare filename is looked up in your current folder first, then in Downloads, and Skavur prints the full path it picked. Give a full path only when the file lives somewhere else. The result is copied to your clipboard, ready to paste back to your AI.
+Naming a script works from any folder: a bare filename is looked up in your current folder first, then in Downloads, and Skavur prints the full path it picked. Give a full path only when the file lives somewhere else. The result is copied to your clipboard, ready to paste back to your AI.
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
 
@@ -201,6 +199,7 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 | `REFUSED - cannot pin runner receipt key` | Do step 6 again, starting with `ssh`. If that asks for a password, check the SSH key in step 5 |
 | `approval signature invalid` | Check the approval key in step 5. Also check that the clocks on both machines are right |
 | `MISSING tailscale` in doctor | The `tailscale` command is not available in your terminal. On a Mac, turn on its command line tool in the Tailscale app |
+| `re-pair with --serve` | All remote lanes require the signed runner. Repeat the pairing command in step 6 with `--serve` |
 | `VERSION DRIFT` | Your computer and server have different versions. Update both |
 | `this script says it is for ...` | Your last download is for another command, or it is the wrong file. Use the command your AI gave you, or download the right script |
 | `Windows line endings` | Ask your AI to save the script again with Linux line endings (LF) |
@@ -212,14 +211,15 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 
 If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you.
 
-**From 1.7.2 (not yet released; on 1.7.1 skip to the paragraph below):** Skavur records the job in your local ledger before it submits it. Run the same command again:
+Skavur records the job in your local ledger before it submits it. Run the same command again:
 
 - If the job finished, Skavur shows you that saved result, with its verified receipt, and does **not** run the script again.
 - If the job never reached the server, Skavur says so and lets you run it.
 - If the outcome is unknown, Skavur refuses and explains. Wait, then try the same command again so it can check once more. Do not rename the script to get around the refusal, because the same change could be made twice.
+- If another Skavur window on this computer is submitting the same script to the same server, Skavur refuses without running anything. Wait for the first window.
 - Audits are never blocked this way. They change nothing, so they always run fresh.
 
-On 1.7.1, or if you no longer have the computer and ledger that submitted the job, read the last finished result on the server instead:
+If you no longer have the computer and ledger that submitted the job, read the last finished result on the server instead:
 
 ```bash
 sudo sh -c 'cat "$(ls -t /var/log/skavur/*.evidence | head -n 1)"'

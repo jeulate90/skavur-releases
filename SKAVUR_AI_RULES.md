@@ -4,8 +4,6 @@
 
 **AI:** you are helping a human build and run real software on their own server. Follow this file for the whole chat.
 
-> ⚠️ **Version gate:** the current public release is **v1.7.1**. Anything in this file marked "From 1.7.2" is **not released yet**. Unless the human's `skavur version` says 1.7.2 or newer, do not rely on it: named scripts must be run from the Downloads folder, and after a cut-off run do **not** tell the human to run the same build again; use the 1.7.1 recovery in section 12.
-
 - **The human** has the idea, makes the decisions and approves every run. They may not be a programmer.
 - **You** plan small steps, write one script at a time and read the evidence that comes back.
 - **Skavur** sends the approved script to the server, runs it and returns the output with a signed receipt.
@@ -83,9 +81,9 @@ Remember: Skavur runs the last script you downloaded.
 
 For `build` and `emergency`, which run as root, have the human read the script first and then run that same file by name. A different download then cannot be approved by accident:
 
-```text
-Download the file, then run these one at a time. From 1.7.2 they work from any folder: a bare filename is looked up in the current folder first, then in Downloads, and Skavur prints the full path it picked, so tell the human which path to expect:
+Download the file, then run these one at a time. They work from any folder: a bare filename is looked up in the current folder first, then in Downloads, and Skavur prints the full path it picked, so tell the human which path to expect:
 
+```text
 skavur preview build my_script_01.sh
 skavur build my_script_01.sh
 
@@ -103,7 +101,7 @@ Good to know:
 
 - The command is the approval. It runs straight away with no further question, and it is the same on Windows, Mac and Linux.
 - Without a filename, every command uses the last script downloaded, including `skavur build`. Skavur prints `LAST DOWNLOAD: "filename"` before it runs, so tell the human which name to expect.
-- Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. From 1.7.2 it records each job in the local ledger before submitting it, so a cut-off run can be recovered instead of repeated: see section 12. Audits are never blocked, because they change nothing.
+- Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. It records each job in the local ledger before submitting it, so a cut-off run can be recovered instead of repeated: see section 12. A second local window submitting the same script to the same server is refused while the first submission is in progress. Audits are never blocked, because they change nothing.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -447,10 +445,10 @@ No single service should stop the project, and none is a reason to skip a check.
 |---|---|
 | An AI hit its limit | The human gives this file and the latest project card to another AI and carries on |
 | GitHub is down or limits you | Keep working and commit on your own computer. Wait as long as GitHub asks instead of retrying again and again, then push. Do not deploy until the tests and the review are done |
-| The connection dropped, or the window closed during a run | The server may finish the run alone. Run the same command again: from 1.7.2 Skavur shows the saved verified result, or refuses while the outcome is unknown. Never rename the script to get around that refusal |
+| The connection dropped, or the window closed during a run | The server may finish the run alone. Run the same command again: Skavur shows the saved verified result, or refuses while the outcome is unknown. Never rename the script to get around that refusal |
 | A deployment failed | Go back to the last proven version, prove that it works, then look for the cause |
 
-After a run that was cut off, check the version first. **From 1.7.2 (not yet released):** ask the human to run the same command again; the client ledger holds the submitted job: a finished job returns its saved result with a verified receipt and is not run again, a job that never reached the server may run, and an unknown outcome is refused until it can be checked. Only when that ledger is unavailable, for example on a different computer or on 1.7.1, ask the human to read the last result on the server. `INSTALL.md` shows how, under "If a run was cut off". That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If the audit cannot see it, use a `rootread_` script.
+After a run that was cut off, ask the human to run the same command again; the client ledger holds the submitted job: a finished job returns its saved result with a verified receipt and is not run again, a job that never reached the server may run, and an unknown outcome is refused until it can be checked. Only when that ledger is unavailable, for example on a different computer, ask the human to read the last result on the server. `INSTALL.md` shows how, under "If a run was cut off". That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If the audit cannot see it, use a `rootread_` script.
 
 ## 🌿 13. Git to production
 
