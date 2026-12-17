@@ -98,7 +98,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 - Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines. Repeating the same lane is allowed. Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
 - Run unattended: no prompts, no editors, no "press enter".
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
-- Keep the whole run under 10 minutes. At 15, Skavur asks the script to stop, gives it 30 seconds to undo its change, then stops everything it started.
+- Keep the whole run under 10 minutes. At 15, Skavur asks the script to stop, gives it 30 seconds to undo its change, then stops everything it started. Containment is verified by cgroup where the server allows it; if it cannot be verified, the evidence says CHECK instead of claiming success.
 - Do not leave programs running in the background with `&` or `nohup`. Use a named systemd service. Skavur reports anything left running.
 - Keep live output short, about 60 lines. Save long details to the evidence file, but print the short facts the next step needs. You cannot open files on the server, so a path alone tells you nothing.
 - Check that each important command worked. Use `|| true` only with a comment that says why.
@@ -291,6 +291,11 @@ phase "BACKUP"
 printf '#!/usr/bin/env bash\nset -eu\n' >"$ROLLBACK"
 n=0
 for target in "${TARGETS[@]}"; do
+  if [ -L "$target" ]; then
+    # Backing up the destination cannot restore the link itself if the
+    # change replaces it, so a link target is refused before any change.
+    fail "target is a symbolic link: $target" "Name the real file, or handle the link explicitly."
+  fi
   real="$(readlink -m -- "$target")"          # follow links; the folder may not exist yet
   if [ -L "$real" ]; then
     fail "unresolved symlink at $real" "Check the target before trying again."
