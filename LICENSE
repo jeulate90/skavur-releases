@@ -17,3 +17,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
 This notice is a placeholder pending final proprietary licence terms.
 It is not legal advice and has not been lawyer-reviewed.
+
+Exception: SKAVUR_AI_RULES.md, INSTALL.md, README.md and first-audit.sh
+may be copied and shared verbatim for use with Skavur, including giving
+SKAVUR_AI_RULES.md to an AI assistant. This exception does not grant
+rights in the Skavur software or source code.

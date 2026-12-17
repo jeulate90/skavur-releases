@@ -30,4 +30,4 @@ if ($userPath -notlike "*$dest*") {
   [Environment]::SetEnvironmentVariable("Path", "$userPath;$dest", "User")
 }
 & "$dest\skavur.exe" version
-Write-Host "Installed. Open a new PowerShell, then: skavur audit"
+Write-Host "Installed. Open a new PowerShell, then: skavur doctor"
