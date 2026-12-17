@@ -2,7 +2,7 @@
 
 Allow about half an hour the first time. Do the steps in order. Each one ends with what you should see.
 
-**Use a spare server or virtual machine first.** Skavur is in beta, and build scripts run as root.
+**Use a spare server or virtual machine first.** Skavur v1.7.1 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Preview a script and name the file explicitly before a privileged run. Rollback is best-effort, not a guarantee; keep your own server backups.
 
 ## 1. What you need
 
@@ -77,7 +77,8 @@ Sign in to your server and run:
 
 ```bash
 case "$(uname -m)" in x86_64) A=amd64 ;; aarch64) A=arm64 ;; esac
-U=https://github.com/jeulate90/skavur-releases/releases/latest/download
+VERSION=v1.7.1
+U=https://github.com/jeulate90/skavur-releases/releases/download/$VERSION
 cd "$(mktemp -d)"
 curl -fsSLO "$U/skavur-linux-$A"
 curl -fsSLO "$U/SHA256SUMS"
@@ -154,7 +155,7 @@ It reads the disk and memory on your server and changes nothing.
 
 Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
 
-**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away.
+**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away. For build and emergency, preview first and add the filename to run that exact file.
 
 ```text
 skavur preview build   read the script, run nothing

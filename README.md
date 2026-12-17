@@ -8,7 +8,7 @@ Skavur is a tool for building real software with AI, on your own server. It is m
 
 You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs the ones you approve and shows you proof of what happened.
 
-> **Status: beta.** The first public release, 1.7.1, is not out yet. The install commands start working when it is published. Use a spare server or virtual machine, not one you cannot afford to lose.
+> **Status: invited beta, v1.7.1 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Unassisted public beta, native Mac client and restore drill are not yet proven.
 
 ## 🪜 How it works
 
@@ -64,6 +64,8 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 - Build and emergency scripts run as root, so they can change anything on your server. If you are unsure, preview the script first, or ask a second AI to check it.
 - Skavur hides common kinds of passwords and keys in the output, but not all of them. Look before you paste output into a chat.
 - Run the commands yourself. Do not give an AI control of the terminal that runs Skavur.
+- For build and emergency, preview first and name the file explicitly when it matters; the bare command runs your last download.
+- Rollback is best-effort, not a guarantee: scripts back up what they declare, and a failed or interrupted change may need manual repair. Keep your own server backups.
 
 ## 🔐 Check a download yourself
 
