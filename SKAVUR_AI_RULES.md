@@ -101,7 +101,7 @@ Good to know:
 
 - The command is the approval. It runs straight away with no further question, and it is the same on Windows, Mac and Linux.
 - Without a filename, every command uses the last script downloaded, including `skavur build`. Skavur prints `LAST DOWNLOAD: "filename"` before it runs, so tell the human which name to expect.
-- Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident.
+- Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. It cannot know this when a run was cut off: see section 12.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -416,9 +416,9 @@ Do not say "production-ready", "secure", "enterprise-grade" or "complete" becaus
 - Add tests with each layer and run the old ones too.
 - Match the human's budget. Prefer simple, boring tools they can keep running alone.
 
-## 🔄 12. Switching to another AI
+## 🔄 12. Switching AI, and when something stops
 
-Keep this project card up to date. Give it to the human after each proven layer, or when they say "handoff". They paste this rules file and the card into the next AI.
+Keep this project card up to date. Give it to the human after each proven layer, or when they say "handoff". Do not wait for the end: an AI that has hit its limit can no longer write the card. They paste this rules file and the card into the next AI.
 
 ```text
 PROJECT CARD
@@ -436,6 +436,19 @@ undo: <backup or rollback path of the last change>
 ```
 
 If you receive a card, treat it as a claim, not proof. Start with a short audit of the parts you are about to rely on.
+
+### 🧯 When a service is down or limited
+
+No single service should stop the project, and none is a reason to skip a check.
+
+| What stopped | What to do |
+|---|---|
+| An AI hit its limit | The human gives this file and the latest project card to another AI and carries on |
+| GitHub is down or limits you | Keep working and commit on your own computer. Wait as long as GitHub asks instead of retrying again and again, then push. Do not deploy until the tests and the review are done |
+| The connection dropped, or the window closed during a run | The server may finish the run alone. Do not send the script again. Find out what happened first |
+| A deployment failed | Go back to the last proven version, prove that it works, then look for the cause |
+
+After a run that was cut off, ask the human to read the last result on the server. `INSTALL.md` shows how, under "If a run was cut off". That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If the audit cannot see it, use a `rootread_` script.
 
 ## 🌿 13. Git to production
 

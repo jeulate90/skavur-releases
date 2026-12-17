@@ -206,6 +206,18 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 | `the download ... is not finished` | Your browser is holding the file. Choose to keep it |
 | No output | On the server, run `systemctl status skavur` |
 
+## If a run was cut off
+
+If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you. **Do not run it again yet**, because the same change could be made twice.
+
+On the server, read the last finished result:
+
+```bash
+sudo sh -c 'cat "$(ls -t /var/log/skavur/*.evidence | head -n 1)"'
+```
+
+**Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. If you see an older script, yours has not finished or never arrived. Wait 15 minutes, the longest a script may run, and look again.
+
 ## Update
 
 Update your computer with step 2. On the server, keep a copy of the old version, repeat the first part of step 4, then restart:

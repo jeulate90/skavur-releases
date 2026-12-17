@@ -146,7 +146,7 @@ Practise on a spare computer or a virtual machine you can throw away, never on a
 
 ## 🐦‍⬛ Module 6 — First Skavur project
 
-Skavur's own videos for these four lessons are on the way. You can do every lesson today from the written steps.
+Skavur's own videos for this module are on the way. You can do every lesson today from the written steps.
 
 ### 📥 19. Install Skavur and verify the download
 - **Objective:** install the client from the public release channel and prove the version.
@@ -175,6 +175,18 @@ Skavur's own videos for these four lessons are on the way. You can do every less
 - **Written reference:** [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md)
 - **Exercise:** give the rules file to any AI and ask for one bounded build that creates a harmless proof file or tiny command, with backup/undo and honest failure. Preview it, run it with `skavur build`, and keep the result.
 - **Complete when:** the change exists on the server, the receipt verifies, and you can undo the change or restore the prior state.
+
+### 🧯 23. Keep going when something stops
+- **Objective:** carry on when an AI hits its limit, GitHub is down, the connection drops or a change fails, without skipping a check.
+- **Video:** coming soon.
+- **Written reference:** [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md), section 12, and "If a run was cut off" in [`INSTALL.md`](INSTALL.md).
+- **Remember:**
+  - AI limited? Give the rules file and your project card to another AI.
+  - GitHub limited? Save your work on your own computer and push later. Do not put it on the server before it is tested and reviewed.
+  - Connection dropped during a run? Read the result on the server before you run anything again.
+  - A change failed? Go back to the last version that worked.
+- **Exercise:** ask your AI for the project card of your lesson 22 project. Open a different AI, give it the rules file and the card, and ask it to continue with a short audit.
+- **Complete when:** the second AI names the right next step without you explaining the project again.
 
 ## 🎓 Graduation test
 
