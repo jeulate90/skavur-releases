@@ -187,6 +187,8 @@ skavur doctor          check the connection
 skavur history         your last 20 runs
 ```
 
+For a project bigger than one script, keep it in a Git repository. To connect your AI to it safely, see Academy lesson 15, part 2.
+
 Naming a script works from any folder: a bare filename is looked up in your current folder first, then in Downloads, and Skavur prints the full path it picked. Give a full path only when the file lives somewhere else. The result is copied to your clipboard, ready to paste back to your AI.
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
