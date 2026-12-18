@@ -266,3 +266,10 @@ This keeps your keys, logs and backups. Delete the folders listed above only whe
 ## Optional: limit what can connect
 
 By default, every device in your Tailscale network can reach every other one. In the Tailscale admin console you can allow only your computer to reach the server, on port 22. A new rule limits nothing until you also remove the default rule that allows everything, so check your other devices first.
+Server needs: Ubuntu 22.04+ or Debian, 1 CPU, 1 GB memory minimum. A cheap VPS from any provider works.
+
+Tailscale connects your computer to your server privately.
+
+Prefer to download and check first? Download the installer, read it, verify checksum, then run it instead of pipe to shell.
+
+Signed receipt: cryptographic proof of what ran, result and evidence hash, verified by the client.

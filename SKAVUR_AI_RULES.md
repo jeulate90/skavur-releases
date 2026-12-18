@@ -298,7 +298,7 @@ fail "template not filled in: PRECHECK"
 phase "BACKUP"
 printf '#!/usr/bin/env bash\nset -eu\n' >"$ROLLBACK"
 n=0
-for target in "${TARGETS[@]}"; do
+for target in "${TARGETS[@]+"${TARGETS[@]}"}"; do
   if [ -L "$target" ]; then
     # Backing up the destination cannot restore the link itself if the
     # change replaces it, so a link target is refused before any change.
