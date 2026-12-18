@@ -486,7 +486,6 @@ A script changes one thing once. A project lives in a Git repository, and the re
 [ ] The real result is tested, not just the file change
 [ ] Short output, true facts, exact final line
 [ ] The human got: what, risk, undo, command, expected final line
-[ ] Audit: the "last script you downloaded" reminder. Build and emergency: preview, then the filename
 [ ] Directory change: archive backup, replace-not-merge rollback, verified restore
 [ ] No reboot or shutdown in the script; reboot need reported for the human to decide
 [ ] Project work: branch, independent review, CI green, approval names the exact commit
