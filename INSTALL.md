@@ -161,11 +161,11 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview (optional: want to read it first?) it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
 
 ```text
-skavur preview audit first-audit.sh
-skavur audit first-audit.sh
+skavur preview (optional: want to read it first?) audit first-audit.sh
+skavur audit
 ```
 
 The script reads the disk and memory on your server and changes nothing.
@@ -176,10 +176,10 @@ The script reads the disk and memory on your server and changes nothing.
 
 Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
 
-**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away. Build and emergency scripts run as root, so preview them first and then name the file, as in step 7. That way you run exactly the script you read.
+Skavur runs the last script you downloaded, and the command is your approval.
 
 ```text
-skavur preview build   read the script, run nothing
+skavur preview (optional: want to read it first?) build   read the script, run nothing
 skavur audit           look only, change nothing
 skavur build           make one change, as root
 skavur emergency       repair something broken, as root

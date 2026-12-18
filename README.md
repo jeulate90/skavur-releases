@@ -63,7 +63,7 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur emergency` | Repairs something that is broken |
 | `skavur preview build` | Shows you the script, runs nothing |
 
-**Remember: Skavur runs the last script you downloaded.** It tells you which one before it starts. For build and emergency, preview the script and name the file, so you run exactly the one you read: `skavur build my_script_01.sh`, from your Downloads folder.
+Run `skavur build` (or `skavur audit` / `skavur emergency`). Skavur runs the last downloaded file. The command is your approval.
 
 ## 👀 Good to know
 
