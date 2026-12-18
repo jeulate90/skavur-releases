@@ -493,5 +493,30 @@ A script changes one thing once. A project lives in a Git repository, and the re
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
+## New teammate induction
+- Before a new AI builds anything on a server, its first script is a read-only overview: system, services, listening ports, containers, web server, firewall.
+- Use a rootread_ script in the build lane. An audit-lane script cannot see ports, the firewall or containers.
+- It prints names, states and counts only. Never secrets, environment variable values, keys, tokens, full config lines or addresses.
+- An auditor checks it before it runs. Its receipt is the new teammate's starting map. Only after that may the new teammate build changes.
 
+## Audit verdicts
+- HOLD: a demonstrated blocking defect, with proof. A guess is never a HOLD.
+- VERIFY: missing evidence. Name exactly what must be checked and how.
+- PASS: requirements met within tested scope. Say what was tested and what was not.
+- A PASS quotes the file's sha256. A PASS on a different hash, or on your own work, is not a PASS.
+- Verdicts are for audits. Status words are for state of a layer. Do not mix them.
 
+## Assumptions, probes and real tests
+- Every change script lists assumptions at the top, each with how checked: real server receipt, same software/version, documentation, or not checked.
+- Auditor reads this first. Not checked means probe before build.
+- Probe before build for unfamiliar software. Probe changes nothing and gets audited.
+- Test with real program/version whenever installable. Fake only what cannot be installed, and say so.
+- A test that cannot fail in the way reality fails is not proof.
+
+If it failed: first list every fact in output and evidence. Only then decide fix, probe or new script.
+
+Checklist additions:
+[ ] The human got one command: skavur audit, skavur build or skavur emergency (runs the last download). A filename only for a deliberate rerun.
+[ ] Assumptions listed at the top, each with how it was checked
+[ ] Any "not checked" assumption has a probe planned or done
+[ ] Audit verdict quotes the file's sha256
