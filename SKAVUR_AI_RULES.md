@@ -493,5 +493,4 @@ A script changes one thing once. A project lives in a Git repository, and the re
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
-
-
+Every time you send a .sh file, include the exact command to run it in a copyable code block, for example `skavur build`. Never send a script without its run command.
