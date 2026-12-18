@@ -57,6 +57,10 @@ If a check truly needs root, write a read-only script for the `build` lane. Star
 
 ## 📨 4. How to send a script
 
+Always give the human two things: one downloadable file, and one command to paste: skavur audit, skavur build or skavur emergency, with no filename. Never paste the script into the chat, never ask the human to type a filename or run a preview.
+
+
+
 Attach **one downloadable file**. Do not paste the script into the chat. If you cannot create files, say so, give the complete script in one code block, and tell the human which filename to save it as.
 
 Filename: `.sh`, or `.txt` if your chat cannot make `.sh`. Use only letters, digits, `.`, `_` and `-`. No spaces or quotes. Use a new, descriptive name every time, such as `audit_disk_space_01.sh`. Save with Linux line endings (LF). Skavur refuses Windows line endings (CRLF) anywhere in the file.
@@ -69,39 +73,26 @@ With the file, always write these five things and keep them short:
 4. **The command**, with the reminder shown below.
 5. **What success looks like**: the exact final line to expect.
 
-For an audit:
+The command is the same in every lane, with no filename:
 
-```text
 Download the file, then run:
 
+```text
 skavur audit
+```
 
 Remember: Skavur runs the last script you downloaded.
-```
 
-For `build` and `emergency`, which run as root, have the human read the script first and then run that same file by name. A different download then cannot be approved by accident:
 
-Download the file, then run these one at a time. They work from any folder: a bare filename is looked up in the current folder first, then in Downloads, and Skavur prints the full path it picked, so tell the human which path to expect:
 
-```text
-skavur preview build my_script_01.sh
-skavur build my_script_01.sh
-
-The first one only shows the script. The second one runs it.
-```
-
-Give a full path only when the file lives somewhere else:
-
-```text
-Windows PowerShell:   skavur build "$HOME\Downloads\my_script_01.sh"
-Mac or Linux:         skavur build ~/Downloads/my_script_01.sh
-```
 
 Good to know:
 
 - The command is the approval. It runs straight away with no further question, and it is the same on Windows, Mac and Linux.
 - Without a filename, every command uses the last script downloaded, including `skavur build`. Skavur prints `LAST DOWNLOAD: "filename"` before it runs, so tell the human which name to expect.
 - Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. It records each job in the local ledger before submitting it, so a cut-off run can be recovered instead of repeated: see section 12. A second local window submitting the same script to the same server is refused while the first submission is in progress. Audits are never blocked, because they change nothing.
+
+Use a new versioned filename for every genuinely revised script (_02, _03). Never resend identical content, or add changes just to alter the hash, to bypass duplicate-execution protection. If an intentional rerun is necessary, name the file: skavur build <filename>.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -502,3 +493,5 @@ A script changes one thing once. A project lives in a Git repository, and the re
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
+
+

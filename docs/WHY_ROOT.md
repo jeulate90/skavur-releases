@@ -8,7 +8,7 @@ Root is powerful, so Skavur controls how it is reached.
 
 The AI writes a script as a file. It does not get a shell on your server, your approval key, or your credentials.
 
-You read the script, preview it, and approve one exact file by running one command in your own interactive terminal. Skavur hashes the exact bytes, signs that approval, sends it over your Tailnet, and the runner verifies the hash, signature, server identity and replay state before anything runs.
+You approve by running one command in your own terminal. Skavur runs the last file you downloaded, hashes its exact bytes, signs that approval and sends it over your Tailnet; the runner verifies the hash, signature, server identity and replay state before anything runs.
 
 Change one byte after approval and the approved hash no longer matches.
 

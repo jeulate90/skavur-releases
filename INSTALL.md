@@ -161,12 +161,13 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page, then run:
 
 ```text
-skavur preview audit first-audit.sh
-skavur audit first-audit.sh
+skavur audit
 ```
+
+Want to read it first? `skavur preview audit` shows it and runs nothing.
 
 The script reads the disk and memory on your server and changes nothing.
 
@@ -176,20 +177,20 @@ The script reads the disk and memory on your server and changes nothing.
 
 Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
 
-**Remember: Skavur runs the last script you downloaded, and the command is your approval.** It starts straight away. Build and emergency scripts run as root, so preview them first and then name the file, as in step 7. That way you run exactly the script you read.
+**The command is your approval.** Without a filename, `skavur audit`, `skavur build` and `skavur emergency` select the newest eligible script in Downloads and start straight away. Download one script at a time and make sure it is the one you intend to run. Build and emergency scripts run as root. Preview is optional if you want to read the script first.
 
-```text
-skavur preview build   read the script, run nothing
-skavur audit           look only, change nothing
-skavur build           make one change, as root
-skavur emergency       repair something broken, as root
-skavur doctor          check the connection
-skavur history         your last 20 runs
-```
+| Command | What it does |
+|---|---|
+| `skavur audit` | Look only, change nothing |
+| `skavur build` | Make one change, as root |
+| `skavur emergency` | Repair something broken, as root |
+| `skavur preview build` | Optional: read the script, run nothing |
+| `skavur doctor` | Check the connection |
+| `skavur history` | Show your last 20 runs |
 
 For a project bigger than one script, keep it in a Git repository. To connect your AI to it safely, see Academy lesson 15, part 2.
 
-Naming a script works from any folder: a bare filename is looked up in your current folder first, then in Downloads, and Skavur prints the full path it picked. Give a full path only when the file lives somewhere else. The result is copied to your clipboard, ready to paste back to your AI.
+Normally, no filename is needed. If you have more than one candidate script, want to run the exact file you previewed, or deliberately need to rerun a build, specify its filename, for example `skavur build my_script_02.sh`. A bare filename is looked up in your current folder first, then in Downloads. Skavur prints the full path it picked. Use a full path if the file is somewhere else or if you need to distinguish two copies with the same name. The result is copied to your clipboard, ready to paste back to your AI.
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
 
