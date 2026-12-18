@@ -44,7 +44,7 @@ Honest limit: approval proves the operator invoked that exact script from an int
 
 Every run streams live output and ends with a runner-signed receipt. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
 
-Skavur never reboots your server; that's always your call.
+Skavur itself never reboots your server, and its rules forbid scripts from doing it. Honest limit: a build runs as root, so a script that ignores the rule could still reboot. The preview is where you catch it; a warning in the lane check is planned.
 
 If a change needs a reboot, the script reports: `reboot needed for this change to take effect`. You decide when. Then a quick audit confirms everything came back up.
 
