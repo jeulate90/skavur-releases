@@ -519,3 +519,6 @@ Checklist additions:
 [ ] Assumptions listed at the top, each with how it was checked
 [ ] Any "not checked" assumption has a probe planned or done
 [ ] Audit verdict quotes the file's sha256
+
+The team's memory lives in the system, not in any AI: this rules file, the project card, the signed receipts, the evidence files on the server and the Git history. No AI needs to remember anything. Any AI can join cold, read these and carry on, and the work survives any one AI hitting a limit, forgetting or making a mistake.
+
