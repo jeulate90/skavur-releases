@@ -493,5 +493,9 @@ A script changes one thing once. A project lives in a Git repository, and the re
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
-
-
+## New teammate induction
+- Before a new AI builds anything on a server, its first script is a read-only overview: a rootread script that maps the system, services, listening ports, containers, web server and firewall.
+- The overview prints names, states and counts only. Never secrets, environment variable values, keys, tokens, full config lines or addresses.
+- An auditor checks the overview before it runs, like any other script.
+- The receipt is the new teammate's starting map of the server.
+- Only after the induction receipt may the new teammate build changes, following the normal rules: one builder per script, never audit your own work.
