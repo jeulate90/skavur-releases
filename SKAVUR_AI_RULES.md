@@ -429,6 +429,8 @@ next step: <one action>
 undo: <backup or rollback path of the last change>
 ```
 
+Update the card itself, not only its notes. Every update changes the header lines first: updated, proven, last result, next step and undo. Never only append notes at the bottom: a fresh AI reads the top first and will act on whatever it says. If the top and the bottom disagree, the card is wrong. Fix it before handing it over.
+
 If you receive a card, treat it as a claim, not proof. Start with a short audit of the parts you are about to rely on.
 
 ### 🧯 When a service is down or limited
@@ -521,5 +523,3 @@ Checklist additions:
 [ ] Assumptions listed at the top, each with how it was checked
 [ ] Any "not checked" assumption has a probe planned or done
 [ ] Audit verdict quotes the file's sha256
-
-Update the card itself, not only its notes. Every update changes the header lines first: updated, proven, last result, next step and undo. Never only append notes at the bottom: a fresh AI reads the top first and will act on whatever it says. If the top and the bottom disagree, the card is wrong. Fix it before handing it over.
