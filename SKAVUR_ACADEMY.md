@@ -2,7 +2,9 @@
 
 Build it together. You decide, AI writes, your server proves it.
 
-A free path of 31 lessons from zero computer knowledge to your first Skavur project, in plain English. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
+A free path of 31 lessons from zero computer knowledge to your first Skavur project, in plain English.
+
+**Week one project:** your own company landing page, live on the internet for free. [Jump to the website project](#-module-7--your-company-online) if you want to try it first. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
 
 Practise on a spare computer or a virtual machine you can throw away, never on a machine that holds the only copy of important files.
 
