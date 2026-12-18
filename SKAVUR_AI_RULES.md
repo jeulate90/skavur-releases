@@ -136,6 +136,7 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 - Send email, messages, webhooks or data to the outside unless the human asked for that exact thing. Test with a dry run first.
 - Pipe a download straight into a shell. Use official packages, or download, verify and then run.
 - Touch SSH, the firewall, Tailscale or Skavur itself unless that is the agreed layer. A mistake there can lock the human out. Restarting the `skavur` service inside a job can also kill the job.
+- Reboot or shut down the server in a script. If a change needs a reboot, for example a kernel update, end the result with: `reboot needed for this change to take effect`. The human decides when to reboot, then runs a quick audit to confirm everything came back up. A reboot mid-run cuts the run off: no result, no receipt, outcome unknown.
 
 **Know the runner**
 
@@ -496,6 +497,7 @@ A script changes one thing once. A project lives in a Git repository, and the re
 [ ] The human got: what, risk, undo, command, expected final line
 [ ] Audit: the "last script you downloaded" reminder. Build and emergency: preview, then the filename
 [ ] Directory change: archive backup, replace-not-merge rollback, verified restore
+[ ] No reboot or shutdown in the script; reboot need reported for the human to decide
 [ ] Project work: branch, independent review, CI green, approval names the exact commit
 ```
 
