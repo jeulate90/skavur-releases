@@ -275,3 +275,5 @@ Graduate with your company online, automated and secured, and proof of every ste
 Without help, on a practice server: install Skavur, pair it, get `DOCTOR OK`, run one audit and one small build, show both verified receipts, then undo the build. Then show your landing page live, your backup restored in isolation, and your project card up to date. If a step fails, the message and the evidence tell you where to look next.
 
 Watching the videos is not the goal. Proving the work is.
+
+Notes: filename in lesson 21 shows exactly which file runs; normally not needed. Quick tunnel runs as named systemd service. Domain step needs Cloudflare account for DNS. Website runs on spare machine/VM; laptop VM goes offline when laptop sleeps. n8n runs own service/user, private localhost/Tailscale, admin never through tunnel. GDPR basics, not legal advice. Graduation: show one pull request your AI opened and you merged.
