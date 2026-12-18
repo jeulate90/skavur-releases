@@ -67,7 +67,7 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 
 ## 👀 Good to know
 
-- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure about a script, ask a second AI to check it.
+- Build and emergency scripts run as root, so they can change anything on your server. If you are unsure about a script, ask a second AI to check it. See [Why root, and how it is controlled](docs/WHY_ROOT.md).
 - Skavur hides common kinds of passwords and keys in the output, but not all of them. Look before you paste output into a chat.
 - Run the commands yourself. Do not give an AI control of the terminal that runs Skavur.
 - Undo is not guaranteed. Scripts back up the files they say they will change, but a failed or interrupted change may need repair by hand. Keep your own server backups.

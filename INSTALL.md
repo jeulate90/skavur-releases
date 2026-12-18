@@ -191,6 +191,8 @@ Naming a script works from any folder: a bare filename is looked up in your curr
 
 Run Skavur commands yourself. Any person or program that can use the terminal on your computer can approve scripts, so do not give an AI control of that terminal.
 
+Why build scripts run as root, and how that is controlled: [Why root, and how it is controlled](https://github.com/jeulate90/skavur-releases/blob/main/docs/WHY_ROOT.md).
+
 ## If something goes wrong
 
 | You see | Do this |
