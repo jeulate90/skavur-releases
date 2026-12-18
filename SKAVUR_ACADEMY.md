@@ -123,6 +123,19 @@ Practise on a spare computer or a virtual machine you can throw away, never on a
 - **Exercise:** create a practice repository, commit a README, change it, commit again and view the log.
 - **Complete when:** you can show two commits and explain working folder, staging area and repository.
 
+**Part 2: Connect your AI to GitHub, safely**
+- **Objective:** let your AI read and propose changes in your repository without giving it more power than its role needs.
+- **Rules:**
+  - Give access to selected repositories only, never all of them.
+  - The auditor role gets read-only. Only the builder gets write.
+  - The AI works on a branch and opens a pull request. It never pushes to main. The human merges; any exception is written in the project card.
+  - Honest limit: on a free GitHub plan, branch protection does not work on private repositories. There, "never push to main" is a rule plus your review, not something GitHub enforces.
+  - Turn on two-factor sign-in and keep the recovery codes offline, never in Downloads.
+  - No secrets in any repository, ever, including old commits.
+  - Review and remove access regularly in your GitHub settings.
+- **Exercise:** connect your AI to one practice repository, have it open a pull request with a small change, review the diff yourself, merge it, then check which apps have access to your account.
+- **Complete when:** you can show the pull request, say exactly which repositories your AI can reach, and remove its access if you want to.
+
 ### 💾 16. Backups that can restore
 - **Objective:** apply 3-2-1: three copies, two kinds of storage, one off-site; test a restore.
 - **Video:** [How to backup your computer the 3 2 1 way — Liron Segev](https://www.youtube.com/watch?v=yIe4r6mBxz8) — about 5 minutes.
