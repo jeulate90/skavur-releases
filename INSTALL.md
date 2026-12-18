@@ -70,9 +70,10 @@ Press Enter to accept the suggested file. If you set a passphrase, add the key t
 
 **Approval key**, which signs the scripts you approve:
 
-```text
-skavur keygen
-```
+| Command | What it does |
+|---|---|
+| `skavur keygen` | Runs the last downloaded script. |
+
 
 Now show the two **public** keys. You need both in step 5.
 
@@ -161,10 +162,10 @@ skavur doctor
 
 ## 7. Run your first script
 
-Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview (optional: want to read it first?) it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
+Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page. Then preview  it and run that exact file by name. A bare filename is looked up in your current folder first, then in Downloads, so this works from any folder. Skavur prints the full path it picked, so you can see which copy won if the same name exists in both places:
 
 ```text
-skavur preview (optional: want to read it first?) audit first-audit.sh
+skavur preview  audit first-audit.sh
 skavur audit
 ```
 
@@ -179,7 +180,7 @@ Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/ma
 Skavur runs the last script you downloaded, and the command is your approval.
 
 ```text
-skavur preview (optional: want to read it first?) build   read the script, run nothing
+skavur preview  build   read the script, run nothing
 skavur audit           look only, change nothing
 skavur build           make one change, as root
 skavur emergency       repair something broken, as root

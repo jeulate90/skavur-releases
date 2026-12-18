@@ -59,9 +59,6 @@ If a check truly needs root, write a read-only script for the `build` lane. Star
 
 Always give the human two things: one downloadable file, and one command to paste: skavur audit, skavur build or skavur emergency, with no filename. Never paste the script into the chat, never ask the human to type a filename or run a preview.
 
-Download the file, then run:
-skavur build
-Remember: Skavur runs the last script you downloaded.
 
 
 Attach **one downloadable file**. Do not paste the script into the chat. If you cannot create files, say so, give the complete script in one code block, and tell the human which filename to save it as.
@@ -76,7 +73,7 @@ With the file, always write these five things and keep them short:
 4. **The command**, with the reminder shown below.
 5. **What success looks like**: the exact final line to expect.
 
-For an audit:
+The command is the same in every lane, with no filename:
 
 Download the file, then run:
 
@@ -87,21 +84,7 @@ skavur audit
 Remember: Skavur runs the last script you downloaded.
 
 
-Download the file, then run these one at a time. They work from any folder: a bare filename is looked up in the current folder first, then in Downloads, and Skavur prints the full path it picked, so tell the human which path to expect:
 
-```text
-skavur preview build my_script_01.sh
-skavur build my_script_01.sh
-
-The first one only shows the script. The second one runs it.
-```
-
-Give a full path only when the file lives somewhere else:
-
-```text
-Windows PowerShell:   skavur build "$HOME\Downloads\my_script_01.sh"
-Mac or Linux:         skavur build ~/Downloads/my_script_01.sh
-```
 
 Good to know:
 
