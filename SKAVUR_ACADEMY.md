@@ -2,7 +2,7 @@
 
 Build it together. You decide, AI writes, your server proves it.
 
-A free path of 23 lessons from zero computer knowledge to your first Skavur project, in plain English. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
+A free path of 31 lessons from zero computer knowledge to your first Skavur project, in plain English. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
 
 Practise on a spare computer or a virtual machine you can throw away, never on a machine that holds the only copy of important files.
 
@@ -195,8 +195,68 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
   One AI may be better at building and another at checking. Use each for what it does best, and repeat the test now and then, because AIs change.
 - **Complete when:** the second AI names the right next step without you explaining the project again, and you can say which AI you would trust to build, which one to check, and why.
 
+## 🏠 Module 7 — Your company online
+
+Your first real project is not graduation. It is a landing page for your own company, live on the internet, built by you with AI and proven by Skavur.
+
+**Your company online for the price of a domain.**
+
+The first win is free. Everything runs on your own machine. The only paid step is your own domain, and the lesson warns you before that step. No hosting bills, no surprise costs.
+
+### 🌐 24. Landing page on your server
+- **Objective:** serve a simple company page from your practice VM with Apache.
+- **Written reference:** give your AI the rules file and ask for one bounded build at a time, with backup and undo.
+- **Starter prompt:** "Using the Skavur rules, help me serve a landing page for `<your-company>` from my Ubuntu VM with Apache. One script per layer, preview before build, proof after each layer."
+- **Exercise:** create the page, install the web server, and open the page from your own network.
+- **Complete when:** the page loads locally and the build receipt verifies.
+
+### 🚇 25. Free first win: temporary public address
+- **Objective:** put the page on the internet through a Cloudflare quick tunnel, without opening router ports.
+- **Cost:** free. No domain, no account, no card.
+- **Exercise:** start the tunnel, open the temporary address from your phone with Wi-Fi off, and show it to someone.
+- **Complete when:** another device loads your page from the public internet and no home port was opened.
+- **Remember:** the temporary address changes when the tunnel restarts. It proves the win; it is not your permanent address.
+
+### 🏷️ 26. Your own domain, the one paid step
+- **Objective:** buy `<your-domain>` and connect it with a named Cloudflare tunnel.
+- **Cost warning:** this is the only paid step in the Academy path: a small yearly domain fee. Stop here if you do not want to pay it; everything before this lesson was free.
+- **Important:** a named tunnel needs the domain's DNS managed by Cloudflare. The lesson must say this before you buy, never after.
+- **Exercise:** connect the domain, restart the tunnel, and confirm the page loads at your own address.
+- **Complete when:** `https://<your-domain>` loads your page and the address survives a tunnel restart.
+
+### 🧱 27. Lock the doors
+- **Objective:** firewall on, admin access over Tailscale only, SSH never open to the internet.
+- **Exercise:** audit listening services and firewall state before and after. Firewall or exposure changes happen only on your explicit yes.
+- **Complete when:** the site is public through the tunnel, admin access is private through Tailscale, and nothing extra is exposed.
+
+### 💾 28. Backup and restore the stack
+- **Objective:** encrypted off-site backup of the site, configuration and data, plus a real restore test.
+- **Exercise:** back up, encrypt, copy off-site, restore into an isolated VM or folder, and open the restored page.
+- **Complete when:** the restore works. A backup job that ran is not proof.
+
+### 🤖 29. Add-ons: automation and leads
+- **Objective:** add n8n automations, for example SEO checks or lead finding, one bounded layer at a time.
+- **Exercise:** build one automation that does a harmless dry run first, then the real thing only on your explicit yes.
+- **Complete when:** the automation runs, its result is proven, and it can be stopped cleanly.
+
+### 🗂️ 30. Add-ons: small CRM and GDPR basics
+- **Objective:** keep customer contacts in a small CRM on your own machine, lawfully.
+- **GDPR lesson:** store only what you need, know who can access it, back it up encrypted, and delete a person's data when they ask.
+- **Exercise:** add a test contact, export it, delete it, and prove the deletion.
+- **Complete when:** you can answer what you store, why, who sees it, and how it is deleted.
+
+### 🧭 31. Lead your AI team the Lean way
+- **Objective:** run builder, checker, auditor and project lead roles with one job at a time.
+- **The loop:** pick the outcome, find the smallest testable slice, give one task to one role, review it, run it through Skavur, check the evidence, update the project card.
+- **Rules:** work in progress limit of one; the project card is the board; the builder never certifies their own work; stop the line when findings are open.
+- **Case study:** a real release where independent auditors found defects, a wrong tag was caught before anyone could download it, and nothing shipped until every auditor reported zero open findings on the same commit.
+- **Complete when:** you can hand your project card to a new AI and it continues without you re-explaining the project.
+
+Graduate with your company online, automated and secured, and proof of every step.
+
+
 ## 🎓 Graduation test
 
-Without help, on a practice server: install Skavur, pair it, get `DOCTOR OK`, run one audit and one small build, show both verified receipts, then undo the build. If a step fails, the message and the evidence tell you where to look next.
+Without help, on a practice server: install Skavur, pair it, get `DOCTOR OK`, run one audit and one small build, show both verified receipts, then undo the build. Then show your landing page live, your backup restored in isolation, and your project card up to date. If a step fails, the message and the evidence tell you where to look next.
 
 Watching the videos is not the goal. Proving the work is.
