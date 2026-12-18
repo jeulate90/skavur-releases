@@ -220,7 +220,7 @@ The first win is free. Everything runs on your own machine. The only paid step i
 ### 🏷️ 26. Your own domain, the one paid step
 - **Objective:** buy `<your-domain>` and connect it with a named Cloudflare tunnel.
 - **Cost warning:** this is the only paid step in the Academy path: a small yearly domain fee. Stop here if you do not want to pay it; everything before this lesson was free.
-- **Important:** a named tunnel needs the domain's DNS managed by Cloudflare. The lesson must say this before you buy, never after.
+- **Before you buy:** a named tunnel needs your domain's DNS managed by Cloudflare. If you buy the domain somewhere else, you will move its DNS to Cloudflare.
 - **Exercise:** connect the domain, restart the tunnel, and confirm the page loads at your own address.
 - **Complete when:** `https://<your-domain>` loads your page and the address survives a tunnel restart.
 
