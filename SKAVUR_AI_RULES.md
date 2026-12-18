@@ -78,13 +78,13 @@ With the file, always write these five things and keep them short:
 
 For an audit:
 
-```text
 Download the file, then run:
 
+```text
 skavur audit
+```
 
 Remember: Skavur runs the last script you downloaded.
-```
 
 
 Download the file, then run these one at a time. They work from any folder: a bare filename is looked up in the current folder first, then in Downloads, and Skavur prints the full path it picked, so tell the human which path to expect:
@@ -108,6 +108,8 @@ Good to know:
 - The command is the approval. It runs straight away with no further question, and it is the same on Windows, Mac and Linux.
 - Without a filename, every command uses the last script downloaded, including `skavur build`. Skavur prints `LAST DOWNLOAD: "filename"` before it runs, so tell the human which name to expect.
 - Skavur skips text files that are not scripts, and it will not run the same build or emergency script twice by accident. It records each job in the local ledger before submitting it, so a cut-off run can be recovered instead of repeated: see section 12. A second local window submitting the same script to the same server is refused while the first submission is in progress. Audits are never blocked, because they change nothing.
+
+Use a new versioned filename for every genuinely revised script (_02, _03). Never resend identical content, or add changes just to alter the hash, to bypass duplicate-execution protection. If an intentional rerun is necessary, name the file: skavur build <filename>.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
 
@@ -510,4 +512,3 @@ A script changes one thing once. A project lives in a Git repository, and the re
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
 
 
-Operator command: `skavur build` (or `skavur audit` / `skavur emergency`), no filename. Skavur runs the last downloaded file. The command is your approval. `skavur preview` is optional: want to read it first?
