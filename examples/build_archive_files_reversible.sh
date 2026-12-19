@@ -63,7 +63,11 @@ sync "$ARCH/moved.list" 2>/dev/null || true
   echo '# directory created between the existence check and the move:'
   echo '# restore is an atomic hardlink with no target directory, or a'
   echo '# temp copy in the destination folder that gets exact metadata'
-  echo '# before it is linked into place. A new entry at an original path'
+  echo '# before it is linked into place. There is no shell-redirection'
+  echo '# fallback: a default ACL on the destination folder ignores umask'
+  echo '# and would create a 0600 file as 0644. If linking is unavailable'
+  echo '# the restore fails closed and the archived copy is kept.'
+  echo '# A new entry at an original path'
   echo '# is a conflict (reported, nonzero exit, archived copy kept).'
   echo '# Files that never moved (original present, archive absent) are'
   echo '# skipped. The archived copy is deleted only after the restored'
@@ -92,6 +96,24 @@ finish_restore(){
 remove_if_same(){
   [ "$(stat -c '%d:%i' -- "$1" 2>/dev/null)" = "$2" ] && rm -- "$1"
 }
+has_acl(){
+  [ "$(ls -l -- "$1" 2>/dev/null | cut -c11)" = "+" ]
+}
+acl_safe(){
+  # $1 temp copy (still empty), $2 archived file. A default ACL on the
+  # destination folder is inherited by the temp copy; named entries are
+  # masked to nothing while the mode is 0600, but chmod --reference to a
+  # group/other-readable archived mode would make them effective for
+  # people the archived file never granted. Strip ACLs when possible;
+  # if they cannot be stripped, proceed only when the archived mode
+  # grants nothing to group/other, so the ACL mask stays zero.
+  has_acl "$1" || return 0
+  if command -v setfacl >/dev/null 2>&1 && setfacl -b -- "$1" 2>/dev/null && ! has_acl "$1"; then
+    return 0
+  fi
+  mode=$(stat -c '%a' -- "$2" 2>/dev/null) || return 1
+  [ $((8#$mode & 8#077)) -eq 0 ]
+}
 rc=0
 while IFS= read -r p; do
   [ -n "$p" ] || continue
@@ -117,53 +139,49 @@ while IFS= read -r p; do
   if [ -e "$p" ] || [ -L "$p" ]; then
     echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
   fi
-  # Cross-filesystem: copy to a 0600 temp file in the destination folder,
+  # Cross-filesystem: copy to a temp file in the destination folder,
   # apply and verify exact owner/mode/mtime there, then link it into
-  # place atomically. $p never exists with wrong metadata. Any failure
-  # keeps the archived copy and removes only our temp file.
+  # place atomically. $p never exists with wrong metadata. The temp
+  # file is forced to 0600 and checked before any content is written:
+  # mktemp creates 0600, but a default ACL on the folder can widen
+  # creation modes and ignores umask, so shell redirection into $p
+  # (the old fallback) exposed a 0600 file as 0644. There is no such
+  # fallback now: if linking is unavailable the restore fails closed,
+  # the archived copy is kept, and only our temp file is removed.
   tmp=$(mktemp "$dir/.skavur-restore.XXXXXX" 2>/dev/null) || tmp=""
-  if [ -n "$tmp" ]; then
-    tmp_id=$(stat -c '%d:%i' -- "$tmp" 2>/dev/null)
-    if ! cat -- "$src" > "$tmp" 2>/dev/null; then
-      remove_if_same "$tmp" "$tmp_id"
-      echo "restore_failed $p (archived copy kept)"; rc=1; continue
-    fi
-    if ! apply_metadata "$src" "$tmp"; then
-      remove_if_same "$tmp" "$tmp_id"
-      echo "metadata_failed $p (archived copy kept)"; rc=1; continue
-    fi
-    if ln -T -- "$tmp" "$p" 2>/dev/null; then
-      if [ -f "$p" ] && [ ! -L "$p" ] && same_file "$tmp" "$p"; then
-        remove_if_same "$tmp" "$tmp_id"
-        finish_restore "$src" "$p" || rc=1
-      else
-        remove_if_same "$tmp" "$tmp_id"
-        echo "restore_failed $p (archived copy kept)"; rc=1
-      fi
-      continue
-    fi
-    remove_if_same "$tmp" "$tmp_id"
-    if [ -e "$p" ] || [ -L "$p" ]; then
-      echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
-    fi
-    # Link unavailable for another reason: fall through to exclusive
-    # create below, which is still no-clobber and metadata-checked.
+  if [ -z "$tmp" ]; then
+    echo "restore_failed $p (archived copy kept)"; rc=1; continue
   fi
-  # Exclusive-create fallback: umask 777 creates mode 0000, so content is
-  # never exposed wider than the archived file while metadata is applied.
-  if ( umask 777; set -C; cat -- "$src" > "$p" ) 2>/dev/null; then
-    created_id=$(stat -c '%d:%i' -- "$p" 2>/dev/null)
-    if apply_metadata "$src" "$p" && cmp -s -- "$src" "$p"; then
+  tmp_id=$(stat -c '%d:%i' -- "$tmp" 2>/dev/null)
+  if ! chmod 600 -- "$tmp" 2>/dev/null \
+     || [ "$(stat -c '%a' -- "$tmp" 2>/dev/null)" != "600" ] \
+     || ! acl_safe "$tmp" "$src"; then
+    remove_if_same "$tmp" "$tmp_id"
+    echo "metadata_failed $p (archived copy kept)"; rc=1; continue
+  fi
+  if ! cat -- "$src" > "$tmp" 2>/dev/null; then
+    remove_if_same "$tmp" "$tmp_id"
+    echo "restore_failed $p (archived copy kept)"; rc=1; continue
+  fi
+  if ! apply_metadata "$src" "$tmp"; then
+    remove_if_same "$tmp" "$tmp_id"
+    echo "metadata_failed $p (archived copy kept)"; rc=1; continue
+  fi
+  if ln -T -- "$tmp" "$p" 2>/dev/null; then
+    if [ -f "$p" ] && [ ! -L "$p" ] && same_file "$tmp" "$p"; then
+      remove_if_same "$tmp" "$tmp_id"
       finish_restore "$src" "$p" || rc=1
     else
-      remove_if_same "$p" "$created_id"
-      echo "metadata_failed $p (archived copy kept)"; rc=1
+      remove_if_same "$tmp" "$tmp_id"
+      echo "restore_failed $p (archived copy kept)"; rc=1
     fi
-  elif [ -e "$p" ] || [ -L "$p" ]; then
-    echo "conflict_or_partial $p (archived copy kept)"; rc=1
-  else
-    echo "restore_failed $p (archived copy kept)"; rc=1
+    continue
   fi
+  remove_if_same "$tmp" "$tmp_id"
+  if [ -e "$p" ] || [ -L "$p" ]; then
+    echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
+  fi
+  echo "restore_failed $p (archived copy kept)"; rc=1
 done < "$ARCH/moved.list"
 exit $rc
 EOS

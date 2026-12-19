@@ -97,8 +97,9 @@ check "race rollback exits nonzero" test "$rc" -ne 0
 check "race rollback keeps new file" contains "$A2/src/r.txt" "race-new"
 check "race rollback keeps archived copy" test -f "$arch2/files$A2/src/r.txt"
 
-# Cross-filesystem fallback: ln always fails, destination absent, so the
-# rollback must restore by exclusive-create copy, preserving mode.
+# Cross-filesystem: ln from the archive fails (EXDEV), destination absent,
+# so the rollback must restore via a temp copy in the destination folder
+# linked into place, preserving mode.
 A3=$TMP/archive-xfs; mkdir -p "$A3/src" "$A3/base" "$A3/bin"
 printf 'xfs\n' > "$A3/src/x.txt"; chmod 640 "$A3/src/x.txt"
 cp "$A/bin/systemctl" "$A3/bin/systemctl"
@@ -108,7 +109,11 @@ configure "$HERE/build_archive_files_reversible.sh" "$A3/run.sh" \
 PATH="$A3/bin:$PATH" bash "$A3/run.sh" > "$A3/out" 2>&1; rc=$?
 check "xfs archive exit 0" test "$rc" -eq 0
 arch3=$(find "$A3/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
-printf '#!/usr/bin/env bash\nexit 1\n' > "$A3/bin/ln"; chmod +x "$A3/bin/ln"
+cat > "$A3/bin/ln" <<EOS
+#!/usr/bin/env bash
+case "\$*" in *"$arch3"*) exit 1;; *) exec /bin/ln "\$@";; esac
+EOS
+chmod +x "$A3/bin/ln"
 PATH="$A3/bin:$PATH" bash "$arch3/rollback.sh" > "$A3/rb.out" 2>&1; rc=$?
 check "xfs rollback exit 0" test "$rc" -eq 0
 check "xfs rollback restores content" contains "$A3/src/x.txt" "xfs"
@@ -164,6 +169,66 @@ check "metadata failure keeps archived copy" test -f "$arch5/files$A5/src/m.txt"
 check "metadata failure removes partial" test ! -e "$A5/src/m.txt"
 check "metadata copy never exposed 644" not_contains "$A5/chmod-modes" "644"
 check "metadata failure does not claim restored" not_contains "$A5/rb.out" "restored $A5/src/m.txt"
+
+# Default ACL (B-R01): a destination directory with a default ACL ignores
+# umask, so shell redirection creates 0644 even under umask 777. Rollback
+# of a 0600 file must never expose it that way: with ln unavailable it
+# must fail closed (archived copy kept, nothing at the destination), and
+# the cross-filesystem temp copy must stay 0600 until metadata is applied.
+A6=$TMP/archive-acl; mkdir -p "$A6/src" "$A6/base" "$A6/bin"
+if command -v setfacl >/dev/null 2>&1; then
+  setfacl -d -m u::rwx,g::r-x,o::r-x "$A6/src" 2>/dev/null || true
+fi
+if [ ! -e "$A6/src/probe" ]; then
+  python3 - "$A6/src" <<'PY' 2>/dev/null || true
+import os,struct,sys
+def acl(e): return struct.pack('<I',2)+b''.join(struct.pack('<HHI',t,p,i) for t,p,i in e)
+os.setxattr(sys.argv[1],'system.posix_acl_default',
+  acl([(1,7,0xffffffff),(4,5,0xffffffff),(16,5,0xffffffff),(32,5,0xffffffff)]))
+PY
+fi
+( umask 777; set -C; : > "$A6/src/probe" ) 2>/dev/null || true
+if [ "$(stat -c %a "$A6/src/probe" 2>/dev/null)" = 644 ]; then
+  rm -f "$A6/src/probe"
+  printf 'acl-secret\n' > "$A6/src/a.txt"; chmod 600 "$A6/src/a.txt"
+  cp "$A/bin/systemctl" "$A6/bin/systemctl"
+  configure "$HERE/build_archive_files_reversible.sh" "$A6/run.sh" \
+    "FILES=$A6/src/a.txt" "SERVICES=svc" "ARCH_BASE=$A6/base" \
+    "ARCH_OWNER=$(id -un):$(id -gn)"
+  PATH="$A6/bin:$PATH" bash "$A6/run.sh" > "$A6/out" 2>&1; rc=$?
+  check "acl archive exit 0" test "$rc" -eq 0
+  arch6=$(find "$A6/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+  # ln unavailable: no unsafe exclusive-create fallback may run.
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$A6/bin/ln"; chmod +x "$A6/bin/ln"
+  PATH="$A6/bin:$PATH" bash "$arch6/rollback.sh" > "$A6/rb.out" 2>&1; rc=$?
+  check "acl rollback without ln fails closed" test "$rc" -ne 0
+  check "acl rollback without ln creates nothing" test ! -e "$A6/src/a.txt"
+  check "acl rollback without ln keeps archived copy" test -f "$arch6/files$A6/src/a.txt"
+  check "acl rollback without ln does not claim restored" not_contains "$A6/rb.out" "restored $A6/src/a.txt"
+  # Cross-filesystem: ln fails only from the archive, temp link succeeds.
+  # Record the temp mode at every chmod; it must never be 644.
+  cat > "$A6/bin/ln" <<EOS
+#!/usr/bin/env bash
+case "\$*" in *"$arch6"*) exit 1;; *) exec /bin/ln "\$@";; esac
+EOS
+  chmod +x "$A6/bin/ln"
+  cat > "$A6/bin/chmod" <<EOS
+#!/usr/bin/env bash
+for last; do :; done
+stat -c %a -- "\$last" >> "$A6/chmod-modes"
+exec /bin/chmod "\$@"
+EOS
+  chmod +x "$A6/bin/chmod"
+  PATH="$A6/bin:$PATH" bash "$arch6/rollback.sh" > "$A6/rb2.out" 2>&1; rc=$?
+  check "acl xfs rollback exit 0" test "$rc" -eq 0
+  check "acl xfs rollback restores content" contains "$A6/src/a.txt" "acl-secret"
+  check "acl xfs rollback preserves mode 600" test "$(stat -c %a "$A6/src/a.txt")" = 600
+  check "acl chmod modes recorded" test -s "$A6/chmod-modes"
+  check "acl temp copy never exposed 644" not_contains "$A6/chmod-modes" "644"
+else
+  rm -f "$A6/src/probe"
+  pass "acl tests skipped (no default ACL support here)"
+fi
 
 # Interruption right after a move: manifest must already know the file.
 B=$TMP/interrupt; mkdir -p "$B/src" "$B/base" "$B/bin"
