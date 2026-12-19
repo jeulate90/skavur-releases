@@ -68,7 +68,7 @@ ssh-keygen -t ed25519
 
 Press Enter to accept the suggested file. If you set a passphrase, add the key to `ssh-agent`, because Skavur cannot stop to ask for it.
 
-**Approval key**, which signs the scripts you approve:
+**Approval key**, which signs the scripts the authorised operator approves:
 
 ```text
 skavur keygen
@@ -192,21 +192,21 @@ For a project bigger than one script, keep it in a Git repository. To connect yo
 
 Normally, no filename is needed. If you have more than one candidate script, want to run the exact file you previewed, or deliberately need to rerun a build, specify its filename, for example `skavur build my_script_02.sh`. A bare filename is looked up in your current folder first, then in Downloads. Skavur prints the full path it picked. Use a full path if the file is somewhere else or if you need to distinguish two copies with the same name. The result is copied to your clipboard, ready to paste back to your AI.
 
-Whoever can use the terminal and approval key on your computer can approve scripts, human or AI. Guard both like root access, and only give that control deliberately.
+Whoever can use the interactive operator session and the matching private approval key on your computer can approve scripts, person or AI. Guard both like root access, and only give that control deliberately. Unattended approval is not currently supported.
 
 Why build scripts run as root, and how that is controlled: [Why root, and how it is controlled](https://github.com/jeulate90/skavur-releases/blob/main/docs/WHY_ROOT.md).
 
 ## 🔑 Who approves
 
-Humans and AI can propose, build, steer and audit work. Execution approval requires an interactive operator session with the matching private approval key. Unattended approval is not currently supported.
+Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: approval requires an interactive terminal, so unattended AI approval is not a released capability. One approval public key is installed per server, and the signed receipt does not record which key or person approved. Sharing one private key between approvers destroys attribution, so do not share it. There is no policy engine and no per-key permissions.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key between approvers destroys attribution, so do not share it.
 
 Recommended practice, not engine-enforced:
 
 - Keep the approval private key off the server it approves for. The server holds only the public key.
 - No self-approval: an AI never approves a script it wrote, and the builder does not certify its own work.
-- Irreversible changes (deletion, credentials, data, anything that can cut off access, or a rollback that is not simple and tested) get a human approver or an independent audit before running.
+- Irreversible changes (deletion, credentials, data, anything that can cut off access, or a rollback that is not simple and tested) get an authorised operator's approval — a person or an AI who did not write the script — or an independent audit before running.
 
 ## 🛠️ If something goes wrong
 
