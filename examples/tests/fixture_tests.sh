@@ -114,6 +114,57 @@ check "xfs rollback exit 0" test "$rc" -eq 0
 check "xfs rollback restores content" contains "$A3/src/x.txt" "xfs"
 check "xfs rollback preserves mode" test "$(stat -c %a "$A3/src/x.txt")" = 640
 
+# Directory race (B-R01): a directory created at the destination between
+# the check and ln must be a conflict. Plain ln would link inside it and
+# the rollback would then delete the archived copy.
+A4=$TMP/archive-dir-race; mkdir -p "$A4/src" "$A4/base" "$A4/bin"
+printf 'dir-race\n' > "$A4/src/d.txt"
+cp "$A/bin/systemctl" "$A4/bin/systemctl"
+configure "$HERE/build_archive_files_reversible.sh" "$A4/run.sh" \
+  "FILES=$A4/src/d.txt" "SERVICES=svc" "ARCH_BASE=$A4/base" \
+  "ARCH_OWNER=$(id -un):$(id -gn)"
+PATH="$A4/bin:$PATH" bash "$A4/run.sh" > "$A4/out" 2>&1; rc=$?
+check "dir race archive exit 0" test "$rc" -eq 0
+arch4=$(find "$A4/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+cat > "$A4/bin/ln" <<EOS
+#!/usr/bin/env bash
+[ -e "$A4/src/d.txt" ] || mkdir -- "$A4/src/d.txt"
+exec /bin/ln "\$@"
+EOS
+chmod +x "$A4/bin/ln"
+PATH="$A4/bin:$PATH" bash "$arch4/rollback.sh" > "$A4/rb.out" 2>&1; rc=$?
+check "dir race rollback exits nonzero" test "$rc" -ne 0
+check "dir race keeps directory" test -d "$A4/src/d.txt"
+check "dir race keeps archived copy" test -f "$arch4/files$A4/src/d.txt"
+check "dir race does not claim restored" not_contains "$A4/rb.out" "restored $A4/src/d.txt"
+
+# Metadata failure (B-R01): cross-filesystem copy of a 0600 file must never
+# be exposed as 0644, and a failed metadata step must keep the archived
+# copy, remove the partial restore and exit nonzero.
+A5=$TMP/archive-metadata; mkdir -p "$A5/src" "$A5/base" "$A5/bin"
+printf 'secret\n' > "$A5/src/m.txt"; chmod 600 "$A5/src/m.txt"
+cp "$A/bin/systemctl" "$A5/bin/systemctl"
+configure "$HERE/build_archive_files_reversible.sh" "$A5/run.sh" \
+  "FILES=$A5/src/m.txt" "SERVICES=svc" "ARCH_BASE=$A5/base" \
+  "ARCH_OWNER=$(id -un):$(id -gn)"
+PATH="$A5/bin:$PATH" bash "$A5/run.sh" > "$A5/out" 2>&1; rc=$?
+check "metadata archive exit 0" test "$rc" -eq 0
+arch5=$(find "$A5/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+printf '#!/usr/bin/env bash\nexit 1\n' > "$A5/bin/ln"; chmod +x "$A5/bin/ln"
+cat > "$A5/bin/chmod" <<EOS
+#!/usr/bin/env bash
+for last; do :; done
+stat -c %a -- "\$last" >> "$A5/chmod-modes"
+exit 1
+EOS
+chmod +x "$A5/bin/chmod"
+( umask 022; PATH="$A5/bin:$PATH" bash "$arch5/rollback.sh" > "$A5/rb.out" 2>&1 ); rc=$?
+check "metadata failure exits nonzero" test "$rc" -ne 0
+check "metadata failure keeps archived copy" test -f "$arch5/files$A5/src/m.txt"
+check "metadata failure removes partial" test ! -e "$A5/src/m.txt"
+check "metadata copy never exposed 644" not_contains "$A5/chmod-modes" "644"
+check "metadata failure does not claim restored" not_contains "$A5/rb.out" "restored $A5/src/m.txt"
+
 # Interruption right after a move: manifest must already know the file.
 B=$TMP/interrupt; mkdir -p "$B/src" "$B/base" "$B/bin"
 printf 'x\n' > "$B/src/x.txt"

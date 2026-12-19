@@ -12,8 +12,9 @@ for v in FILES SERVICES ARCH_BASE ARCH_OWNER; do case "${!v}" in *CHANGE_ME*) ec
 # Move a list of files (proven unused by a recon first) into a root-only archive folder.
 # The manifest is written before the first move, so an interruption at any point
 # leaves a rollback that knows every file. Rollback never overwrites, not
-# even a file created between its check and the move (atomic hardlink or
-# exclusive-create copy): a new file at an original path is a conflict,
+# even a file or directory created between its check and the move (atomic
+# no-target-directory hardlink, or a metadata-complete temp copy linked
+# into place): a new entry at an original path is a conflict,
 # reported with nonzero exit, and the archived copy is kept.
 # Prints counts and paths only, never contents. Delete the archive after ~14 days.
 set -Eeuo pipefail
@@ -58,15 +59,39 @@ chmod 600 "$ARCH/moved.list"
 sync "$ARCH/moved.list" 2>/dev/null || true
 {
   echo '#!/usr/bin/env bash'
-  echo '# Moves archived files back. Never overwrites, not even a file created'
-  echo '# between the existence check and the move: restore is an atomic'
-  echo '# hardlink (fails if the path exists), or an exclusive-create copy'
-  echo '# across filesystems. A new file at an original path is a conflict'
-  echo '# (reported, nonzero exit, archived copy kept). Files that never moved'
-  echo '# (original present, archive absent) are skipped.'
+  echo '# Moves archived files back. Never overwrites, not even a file or'
+  echo '# directory created between the existence check and the move:'
+  echo '# restore is an atomic hardlink with no target directory, or a'
+  echo '# temp copy in the destination folder that gets exact metadata'
+  echo '# before it is linked into place. A new entry at an original path'
+  echo '# is a conflict (reported, nonzero exit, archived copy kept).'
+  echo '# Files that never moved (original present, archive absent) are'
+  echo '# skipped. The archived copy is deleted only after the restored'
+  echo '# file is verified identical.'
   echo 'set -u'
   printf 'ARCH=%q\n' "$ARCH"
   cat <<'EOS'
+same_file(){
+  a=$(stat -c '%d:%i' -- "$1" 2>/dev/null); b=$(stat -c '%d:%i' -- "$2" 2>/dev/null)
+  [ -n "$a" ] && [ "$a" = "$b" ]
+}
+metadata_ok(){
+  a=$(stat -c '%u:%g:%a:%Y' -- "$1" 2>/dev/null); b=$(stat -c '%u:%g:%a:%Y' -- "$2" 2>/dev/null)
+  [ -n "$a" ] && [ "$a" = "$b" ]
+}
+apply_metadata(){
+  chown --reference="$1" -- "$2" 2>/dev/null &&
+  chmod --reference="$1" -- "$2" 2>/dev/null &&
+  touch -r "$1" -- "$2" 2>/dev/null &&
+  metadata_ok "$1" "$2"
+}
+finish_restore(){
+  if cmp -s -- "$1" "$2" && rm -- "$1"; then echo "restored $2"; return 0; fi
+  echo "restore_failed $2 (archived copy kept)"; return 1
+}
+remove_if_same(){
+  [ "$(stat -c '%d:%i' -- "$1" 2>/dev/null)" = "$2" ] && rm -- "$1"
+}
 rc=0
 while IFS= read -r p; do
   [ -n "$p" ] || continue
@@ -77,28 +102,67 @@ while IFS= read -r p; do
     continue
   fi
   if [ ! -f "$src" ] || [ -L "$src" ]; then echo "missing_archived $p"; rc=1; continue; fi
-  mkdir -p -- "$(dirname -- "$p")" || { echo "restore_failed $p"; rc=1; continue; }
-  # Atomic no-clobber: ln fails if $p appeared since the check above.
-  if ln -- "$src" "$p" 2>/dev/null; then
-    if rm -- "$src" && [ -f "$p" ]; then echo "restored $p";
-    else echo "restore_failed $p"; rc=1; fi
+  dir=$(dirname -- "$p")
+  mkdir -p -- "$dir" || { echo "restore_failed $p"; rc=1; continue; }
+  # Atomic no-clobber: -T means a directory appearing at $p is a conflict,
+  # never a folder to link inside. Verify identity before deleting src.
+  if ln -T -- "$src" "$p" 2>/dev/null; then
+    if [ -f "$p" ] && [ ! -L "$p" ] && same_file "$src" "$p"; then
+      finish_restore "$src" "$p" || rc=1
+    else
+      echo "restore_failed $p (archived copy kept)"; rc=1
+    fi
     continue
   fi
   if [ -e "$p" ] || [ -L "$p" ]; then
     echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
   fi
-  # Cross-filesystem (ln cannot link): exclusive-create copy via noclobber,
-  # which also fails rather than overwriting if $p appeared meanwhile.
-  if ( set -C; cat -- "$src" > "$p" ) 2>/dev/null; then
-    chown --reference="$src" -- "$p" 2>/dev/null || true
-    chmod --reference="$src" -- "$p" 2>/dev/null || true
-    touch -r "$src" -- "$p" 2>/dev/null || true
-    if rm -- "$src" && [ -f "$p" ]; then echo "restored $p";
-    else echo "restore_failed $p"; rc=1; fi
+  # Cross-filesystem: copy to a 0600 temp file in the destination folder,
+  # apply and verify exact owner/mode/mtime there, then link it into
+  # place atomically. $p never exists with wrong metadata. Any failure
+  # keeps the archived copy and removes only our temp file.
+  tmp=$(mktemp "$dir/.skavur-restore.XXXXXX" 2>/dev/null) || tmp=""
+  if [ -n "$tmp" ]; then
+    tmp_id=$(stat -c '%d:%i' -- "$tmp" 2>/dev/null)
+    if ! cat -- "$src" > "$tmp" 2>/dev/null; then
+      remove_if_same "$tmp" "$tmp_id"
+      echo "restore_failed $p (archived copy kept)"; rc=1; continue
+    fi
+    if ! apply_metadata "$src" "$tmp"; then
+      remove_if_same "$tmp" "$tmp_id"
+      echo "metadata_failed $p (archived copy kept)"; rc=1; continue
+    fi
+    if ln -T -- "$tmp" "$p" 2>/dev/null; then
+      if [ -f "$p" ] && [ ! -L "$p" ] && same_file "$tmp" "$p"; then
+        remove_if_same "$tmp" "$tmp_id"
+        finish_restore "$src" "$p" || rc=1
+      else
+        remove_if_same "$tmp" "$tmp_id"
+        echo "restore_failed $p (archived copy kept)"; rc=1
+      fi
+      continue
+    fi
+    remove_if_same "$tmp" "$tmp_id"
+    if [ -e "$p" ] || [ -L "$p" ]; then
+      echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
+    fi
+    # Link unavailable for another reason: fall through to exclusive
+    # create below, which is still no-clobber and metadata-checked.
+  fi
+  # Exclusive-create fallback: umask 777 creates mode 0000, so content is
+  # never exposed wider than the archived file while metadata is applied.
+  if ( umask 777; set -C; cat -- "$src" > "$p" ) 2>/dev/null; then
+    created_id=$(stat -c '%d:%i' -- "$p" 2>/dev/null)
+    if apply_metadata "$src" "$p" && cmp -s -- "$src" "$p"; then
+      finish_restore "$src" "$p" || rc=1
+    else
+      remove_if_same "$p" "$created_id"
+      echo "metadata_failed $p (archived copy kept)"; rc=1
+    fi
   elif [ -e "$p" ] || [ -L "$p" ]; then
     echo "conflict_or_partial $p (archived copy kept)"; rc=1
   else
-    echo "restore_failed $p"; rc=1
+    echo "restore_failed $p (archived copy kept)"; rc=1
   fi
 done < "$ARCH/moved.list"
 exit $rc
@@ -120,7 +184,7 @@ trap rollback_and_fail ERR TERM INT
 for f in "${FILE_LIST[@]}"; do
   dest="$ARCH/files$f"; install -d -m 0700 "$(dirname -- "$dest")"
   [ ! -e "$dest" ] && [ ! -L "$dest" ]
-  mv -- "$f" "$dest"; [ -f "$dest" ] && [ ! -e "$f" ] && [ ! -L "$f" ]
+  mv -T -- "$f" "$dest"; [ -f "$dest" ] && [ ! -e "$f" ] && [ ! -L "$f" ]
 done
 
 # Prove: originals gone, archive complete, archive owner/mode, services unchanged.
