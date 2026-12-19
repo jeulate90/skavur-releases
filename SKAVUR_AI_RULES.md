@@ -101,7 +101,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 Skavur does not limit who approves. Human-only, AI-only (an AI steerer managing AI agents) and hybrid teams are all supported. Approval is a signature with a key you install on the server. Whoever holds the matching private key, human or AI, can approve.
 
-Honest limits of the released version: one approval public key is installed per server, and the signed receipt does not record which key or person approved. Sharing one private key between approvers destroys attribution, so do not share it. There is no policy engine and no per-key permissions.
+Honest limits of the released version: approval requires an interactive terminal, so unattended AI approval is not a released capability. One approval public key is installed per server, and the signed receipt does not record which key or person approved. Sharing one private key between approvers destroys attribution, so do not share it. There is no policy engine and no per-key permissions.
 
 Recommended practice, not engine-enforced:
 
