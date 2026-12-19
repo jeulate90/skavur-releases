@@ -1,5 +1,7 @@
 # 📚 Skavur examples
 
+> ⚠️ Under security review. Do not run these scripts until this notice is removed.
+
 - `rootread_home_access_check.sh` — who would lose access if a home folder becomes 750
 - `rootread_stale_secret_copies.sh` — finds stale .env copies, checks nothing uses them, compares with live (counts only)
 - `rootread_backup_restore_test.sh` — proves the newest gpg backup decrypts and lists, through a pipe, nothing on disk
