@@ -230,6 +230,81 @@ else
   pass "acl tests skipped (no default ACL support here)"
 fi
 
+# Source ACL (B-R01): the archived file itself carries a named-user ACL
+# (user:1000 read, group::---, mask r--, so mode 640). The cross-filesystem
+# copy must preserve that ACL exactly and verify it, or fail closed with
+# the archived copy kept. Losing the ACL and applying mode 640 grants the
+# owning group read the source never gave it, while claiming success.
+A7=$TMP/archive-src-acl; mkdir -p "$A7/src" "$A7/base" "$A7/bin"
+printf 'src-acl-secret\n' > "$A7/src/s.txt"; chmod 600 "$A7/src/s.txt"
+if command -v setfacl >/dev/null 2>&1; then
+  setfacl -m u:1000:r--,g::---,m::r-- "$A7/src/s.txt" 2>/dev/null || true
+fi
+if [ "$(ls -l -- "$A7/src/s.txt" 2>/dev/null | cut -c11)" != "+" ]; then
+  python3 - "$A7/src/s.txt" <<'PY' 2>/dev/null || true
+import os,struct,sys
+def acl(e): return struct.pack('<I',2)+b''.join(struct.pack('<HHI',t,p,i) for t,p,i in e)
+os.setxattr(sys.argv[1],'system.posix_acl_access',
+  acl([(1,6,0xffffffff),(2,4,1000),(4,0,0xffffffff),(16,4,0xffffffff),(32,0,0xffffffff)]))
+PY
+fi
+if [ "$(ls -l -- "$A7/src/s.txt" 2>/dev/null | cut -c11)" = "+" ] \
+   && [ "$(stat -c %a "$A7/src/s.txt")" = 640 ]; then
+  cp "$A/bin/systemctl" "$A7/bin/systemctl"
+  configure "$HERE/build_archive_files_reversible.sh" "$A7/run.sh" \
+    "FILES=$A7/src/s.txt" "SERVICES=svc" "ARCH_BASE=$A7/base" \
+    "ARCH_OWNER=$(id -un):$(id -gn)"
+  PATH="$A7/bin:$PATH" bash "$A7/run.sh" > "$A7/out" 2>&1; rc=$?
+  check "src acl archive exit 0" test "$rc" -eq 0
+  arch7=$(find "$A7/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+  check "src acl archived copy keeps ACL" \
+    test "$(ls -l -- "$arch7/files$A7/src/s.txt" 2>/dev/null | cut -c11)" = "+"
+  if command -v getfacl >/dev/null 2>&1; then
+    getfacl -cnp -- "$arch7/files$A7/src/s.txt" > "$A7/acl.before" 2>/dev/null || true
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 - "$arch7/files$A7/src/s.txt" > "$A7/acl.before" 2>/dev/null <<'PY' || true
+import os,sys
+print(os.getxattr(sys.argv[1], 'system.posix_acl_access').hex())
+PY
+  fi
+  # Cross-filesystem: ln fails only from the archive, temp link succeeds.
+  cat > "$A7/bin/ln" <<EOS
+#!/usr/bin/env bash
+case "\$*" in *"$arch7"*) exit 1;; *) exec /bin/ln "\$@";; esac
+EOS
+  chmod +x "$A7/bin/ln"
+  PATH="$A7/bin:$PATH" bash "$arch7/rollback.sh" > "$A7/rb.out" 2>&1; rc=$?
+  if { command -v getfacl >/dev/null 2>&1 && command -v setfacl >/dev/null 2>&1; } \
+     || command -v python3 >/dev/null 2>&1; then
+    check "src acl xfs rollback exit 0" test "$rc" -eq 0
+    check "src acl xfs rollback restores content" contains "$A7/src/s.txt" "src-acl-secret"
+    check "src acl xfs rollback preserves mode 640" test "$(stat -c %a "$A7/src/s.txt")" = 640
+    if command -v getfacl >/dev/null 2>&1; then
+      getfacl -cnp -- "$A7/src/s.txt" > "$A7/acl.after" 2>/dev/null || true
+    else
+      python3 - "$A7/src/s.txt" > "$A7/acl.after" 2>/dev/null <<'PYEOF' || true
+import os,sys
+print(os.getxattr(sys.argv[1], 'system.posix_acl_access').hex())
+PYEOF
+    fi
+    check "src acl xfs rollback preserves exact ACL" cmp -s "$A7/acl.before" "$A7/acl.after"
+  else
+    # No ACL tools and no python3: preserving the ACL cannot be
+    # verified, so the copy path must fail closed instead of
+    # granting group read.
+    check "src acl xfs rollback without ACL tools fails closed" test "$rc" -ne 0
+    check "src acl xfs rollback without ACL tools creates nothing" test ! -e "$A7/src/s.txt"
+    check "src acl xfs rollback without ACL tools keeps archived copy" \
+      test -f "$arch7/files$A7/src/s.txt"
+    check "src acl archived ACL intact after failed rollback" \
+      test "$(ls -l -- "$arch7/files$A7/src/s.txt" 2>/dev/null | cut -c11)" = "+"
+    check "src acl rollback does not claim restored" \
+      not_contains "$A7/rb.out" "restored $A7/src/s.txt"
+  fi
+else
+  pass "src acl tests skipped (no ACL support here)"
+fi
+
 # Interruption right after a move: manifest must already know the file.
 B=$TMP/interrupt; mkdir -p "$B/src" "$B/base" "$B/bin"
 printf 'x\n' > "$B/src/x.txt"

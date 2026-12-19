@@ -66,7 +66,10 @@ sync "$ARCH/moved.list" 2>/dev/null || true
   echo '# before it is linked into place. There is no shell-redirection'
   echo '# fallback: a default ACL on the destination folder ignores umask'
   echo '# and would create a 0600 file as 0644. If linking is unavailable'
-  echo '# the restore fails closed and the archived copy is kept.'
+  echo '# the restore fails closed and the archived copy is kept. A source'
+  echo '# ACL is preserved exactly and verified on the copy path, or the'
+  echo '# restore fails closed: applying only the mode would turn the ACL'
+  echo '# mask into group permissions the source never granted.'
   echo '# A new entry at an original path'
   echo '# is a conflict (reported, nonzero exit, archived copy kept).'
   echo '# Files that never moved (original present, archive absent) are'
@@ -83,11 +86,72 @@ metadata_ok(){
   a=$(stat -c '%u:%g:%a:%Y' -- "$1" 2>/dev/null); b=$(stat -c '%u:%g:%a:%Y' -- "$2" 2>/dev/null)
   [ -n "$a" ] && [ "$a" = "$b" ]
 }
+has_acl(){
+  [ "$(ls -l -- "$1" 2>/dev/null | cut -c11)" = "+" ]
+}
+acl_dump(){
+  if command -v getfacl >/dev/null 2>&1; then
+    getfacl -cnp -- "$1" 2>/dev/null | sed -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*$/d'
+  elif command -v python3 >/dev/null 2>&1; then
+    # Exact ACL xattr bytes; also covers base ACLs inherited from a
+    # default-ACL folder, which ls shows as + like a named ACL.
+    python3 - "$1" <<'PY' 2>/dev/null
+import os,sys
+try:
+    print(os.getxattr(sys.argv[1], 'system.posix_acl_access').hex())
+except OSError:
+    raise SystemExit(1)
+PY
+  else
+    return 1
+  fi
+}
+acl_equal(){
+  # Exact ACL equality, required when the archived file carries an ACL.
+  # When it does not, acl_safe has already stripped any inherited ACL,
+  # or proven its mask stays zero at the archived mode.
+  has_acl "$1" || return 0
+  a=$(acl_dump "$1"); b=$(acl_dump "$2")
+  [ -n "$a" ] && [ "$a" = "$b" ]
+}
+acl_preservable(){
+  # Checked before any content is copied: a source ACL that cannot be
+  # read back and reapplied must fail closed, never degrade to mode-only.
+  has_acl "$1" || return 0
+  { { command -v getfacl >/dev/null 2>&1 && command -v setfacl >/dev/null 2>&1; } \
+    || command -v python3 >/dev/null 2>&1; } \
+    && [ -n "$(acl_dump "$1")" ]
+}
+apply_acl(){
+  has_acl "$1" || return 0
+  acl_preservable "$1" || return 1
+  if command -v getfacl >/dev/null 2>&1 && command -v setfacl >/dev/null 2>&1; then
+    dump=$(acl_dump "$1")
+    [ -n "$dump" ] || return 1
+    printf '%s\n' "$dump" | setfacl --set-file=- -- "$2" 2>/dev/null || return 1
+  else
+    python3 - "$1" "$2" <<'PY' 2>/dev/null || return 1
+import os,sys
+try:
+    data = os.getxattr(sys.argv[1], 'system.posix_acl_access')
+    os.setxattr(sys.argv[2], 'system.posix_acl_access', data)
+except OSError:
+    raise SystemExit(1)
+PY
+  fi
+  acl_equal "$1" "$2"
+}
 apply_metadata(){
+  # 0000 first, so chown cannot briefly grant the new owner more than
+  # the source mode/ACL allows; the ACL is then applied exactly, and
+  # chmod --reference only restates the source mask as group bits.
+  chmod 000 -- "$2" 2>/dev/null &&
   chown --reference="$1" -- "$2" 2>/dev/null &&
+  apply_acl "$1" "$2" &&
   chmod --reference="$1" -- "$2" 2>/dev/null &&
   touch -r "$1" -- "$2" 2>/dev/null &&
-  metadata_ok "$1" "$2"
+  metadata_ok "$1" "$2" &&
+  acl_equal "$1" "$2"
 }
 finish_restore(){
   if cmp -s -- "$1" "$2" && rm -- "$1"; then echo "restored $2"; return 0; fi
@@ -95,9 +159,6 @@ finish_restore(){
 }
 remove_if_same(){
   [ "$(stat -c '%d:%i' -- "$1" 2>/dev/null)" = "$2" ] && rm -- "$1"
-}
-has_acl(){
-  [ "$(ls -l -- "$1" 2>/dev/null | cut -c11)" = "+" ]
 }
 acl_safe(){
   # $1 temp copy (still empty), $2 archived file. A default ACL on the
@@ -108,6 +169,9 @@ acl_safe(){
   # if they cannot be stripped, proceed only when the archived mode
   # grants nothing to group/other, so the ACL mask stays zero.
   has_acl "$1" || return 0
+  # A source ACL replaces the inherited one exactly in apply_acl, and
+  # the temp mode 0600 keeps the inherited mask at zero until then.
+  if has_acl "$2" && acl_preservable "$2"; then return 0; fi
   if command -v setfacl >/dev/null 2>&1 && setfacl -b -- "$1" 2>/dev/null && ! has_acl "$1"; then
     return 0
   fi
@@ -155,7 +219,8 @@ while IFS= read -r p; do
   tmp_id=$(stat -c '%d:%i' -- "$tmp" 2>/dev/null)
   if ! chmod 600 -- "$tmp" 2>/dev/null \
      || [ "$(stat -c '%a' -- "$tmp" 2>/dev/null)" != "600" ] \
-     || ! acl_safe "$tmp" "$src"; then
+     || ! acl_safe "$tmp" "$src" \
+     || ! acl_preservable "$src"; then
     remove_if_same "$tmp" "$tmp_id"
     echo "metadata_failed $p (archived copy kept)"; rc=1; continue
   fi
