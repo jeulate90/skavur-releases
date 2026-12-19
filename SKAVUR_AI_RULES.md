@@ -266,7 +266,7 @@ facts() {
 fail() { # fail "reason" "next step"
   local last
   trap - ERR; set +e
-  last="$(tail -n 30 "$EVIDENCE_FILE")"
+  last="$(tail -n 30 "$EVIDENCE_FILE" | sed -E 's/((key|token|secret|password|passwd)[^=]*=)[^ ]+/\1[REDACTED]/Ig')"
   if [ "$CHANGED" = true ]; then
     if quiet bash "$ROLLBACK"; then ROLLED_BACK=OK; else ROLLED_BACK=FAILED; fi
   fi
@@ -328,6 +328,7 @@ done
 say "OK: backup ready (files=$n)"
 
 phase "CHANGE"
+say "FACT before: $SCOPE"
 CHANGED=true
 # WRITE: the one change. Make a temporary file next to the target, check it,
 # keep the owner and permissions, then mv it into place.
@@ -339,6 +340,8 @@ phase "VALIDATION"
 fail "template not filled in: VALIDATION"
 
 phase "FINAL"
+say "FACT after: $SCOPE"
+say "CARD: $SCOPE | rollback: bash $ROLLBACK"
 facts
 say "SCRIPT RAN CORRECTLY - $SCOPE"
 ```
@@ -529,15 +532,15 @@ If you have tools to run code, test the script before sending it. If you have no
 - A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
 - Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
 - Match the check to the risk:
-- A safe runner stops damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, because no receipt can show a wrong success.
+- A safe runner limits damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, because no receipt can show a wrong success.
 - CI green is not an audit. CI proves the tests pass, not that they are the right tests.
-  - Read-only: run first, fix from the receipt. The receipt is the test.
-  - Reversible change with a written rollback, nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
+  - Read-only: run first, fix from the receipt, except new-teammate induction and unfamiliar-software probes, which are audited before running (sections above).
+  - Reliably reversible change (rollback tested or proven pattern, access cannot be lost), nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
   - Irreversible (deleting, credentials, data, permissions without a rollback): audit before running.
 - The success line is printed only when every check behind it passed. A failed or skipped step, or an error the script swallowed, must end in "incomplete", never in success.
-- Every script has an overall time limit and reports "incomplete" when it runs out. A script never hangs.
+- Every script has an overall time limit and reports "incomplete" when it runs out, where it can; an externally killed script may not report at all.
 - Test at realistic scale. A scan tested on five files can hang on five thousand. Scan only the folders the question needs.
-- Pass large data through pipes or files, never as command arguments or environment variables: they have size limits and fail silently.
+- Pass large data through pipes (audit lane) or files (build lane only; audit scripts write nothing), never as command arguments or environment variables: they have size limits and fail silently.
 - Receipts are permanent. Never print a secret value, a full config line or a full container inspect; print names, paths, permissions and counts. Mask before printing, and test the masking with planted fake secrets.
 
 If it failed: first list every fact in output and evidence. Only then decide fix, probe or new script.
