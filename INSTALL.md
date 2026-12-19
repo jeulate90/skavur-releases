@@ -2,7 +2,7 @@
 
 Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. When a box has several lines, copy and run them one at a time, from top to bottom.
 
-**Use a spare server or virtual machine first.** Skavur v1.7.2 is an invited beta, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
+**Use a spare server or virtual machine first.** Skavur v1.7.2 is the stable public baseline; the next invited beta is v1.8, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
 
 ## 1. What you need
 
