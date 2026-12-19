@@ -89,14 +89,12 @@ sha256sum skavur-linux-amd64
 ## 📜 Licence
 
 Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide.
-## IMPORTANT — SECURITY AND RESPONSIBILITY BOUNDARY
+## Security and responsibility boundary
 
-**SKAVUR VERIFIES EXECUTION INTEGRITY, NOT SCRIPT INTELLIGENCE.**
+SKAVUR is a secure, human-authorised execution and evidence layer. It verifies that a script ran as recorded. It does not judge whether the script is correct, safe, complete or achieves its intended outcome.
 
-SKAVUR IS A SECURE, HUMAN-AUTHORISED EXECUTION AND EVIDENCE LAYER. IT DOES NOT GUARANTEE THE CORRECTNESS, SAFETY, COMPLETENESS OR INTENDED OUTCOME OF AI-GENERATED SCRIPTS.
+The script's author and reviewers are responsible for its quality, its validation logic and how well its rollback works. The human operator keeps final authority over execution.
 
-SCRIPT QUALITY, VALIDATION LOGIC AND ROLLBACK EFFECTIVENESS ARE THE RESPONSIBILITY OF THE SCRIPT AUTHOR AND ITS REVIEWERS. THE HUMAN OPERATOR RETAINS FINAL EXECUTION AUTHORITY.
+A verified receipt attests to the recorded execution result within SKAVUR's trust boundary. It does not prove that the script's claims are true.
 
-A VERIFIED RECEIPT ATTESTS TO THE RECORDED EXECUTION RESULT WITHIN SKAVUR'S DEFINED TRUST BOUNDARY. IT DOES NOT INDEPENDENTLY PROVE THAT THE SCRIPT'S CLAIMS ARE TRUE OR THAT ITS INTENDED OBJECTIVES WERE ACHIEVED.
-
-**VERIFIED EXECUTION DOES NOT MEAN VERIFIED CORRECTNESS.**
+Verified execution does not mean verified correctness.
