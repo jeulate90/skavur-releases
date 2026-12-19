@@ -276,8 +276,7 @@ fail() { # fail "reason" "next step"
   say "reason=$1"
   say "rolled_back=$ROLLED_BACK"
   facts
-  say "last_output:"
-  say "$last"
+  say "last_output: withheld, see evidence_file"
   say "ACTION: ${2:-paste this block to your AI and ask for the smallest repair}"
   say "FAILURE COPY BLOCK END"
   say "SCRIPT FAILED - $1"
@@ -286,7 +285,7 @@ fail() { # fail "reason" "next step"
 
 on_error() { # exit code, line, command
   if [ "$BASH_SUBSHELL" -gt 0 ]; then exit "$1"; fi
-  fail "command failed at line $2 with exit $1: $3"
+  fail "command failed at line $2 with exit $1"
 }
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
 trap 'fail "stopped by the Skavur time limit" "split this into smaller steps"' TERM
@@ -532,7 +531,7 @@ If you have tools to run code, test the script before sending it. If you have no
 - A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
 - Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
 - Match the check to the risk:
-- A safe runner limits damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, because no receipt can show a wrong success.
+- A safe runner limits damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, A verified receipt proves recorded execution evidence, not the correctness of the script's assertions.
 - CI green is not an audit. CI proves the tests pass, not that they are the right tests.
   - Read-only: run first, fix from the receipt, except new-teammate induction and unfamiliar-software probes, which are audited before running (sections above).
   - Reliably reversible change (rollback tested or proven pattern, access cannot be lost), nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
