@@ -48,6 +48,14 @@ Skavur itself never reboots your server, and its rules forbid scripts from doing
 
 If a change needs a reboot, the script reports: `reboot needed for this change to take effect`. You decide when. Then a quick audit confirms everything came back up.
 
+## ⚖️ Whose responsibility is what
+
+Skavur separates five responsibilities: the AI builder proposes, an independent reviewer challenges, the authorised operator decides, Skavur authenticates, executes and records, and independent verification checks the actual outcome.
+
+**Skavur verifies execution, not correctness. The script is yours. The decision is yours. Skavur is responsible for enforcing its documented execution guarantees.** Executing an unauthorised or altered script would be a Skavur defect; an approved script's intended behaviour is the user's responsibility. Skavur is the transport layer and the seatbelt — use it at your own risk.
+
+Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet, and undo is not guaranteed.
+
 ## 📌 The rule in one line
 
 AI proposes. You approve. Skavur proves it.

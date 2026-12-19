@@ -104,3 +104,19 @@ The script's author and reviewers are responsible for its quality, its validatio
 A verified receipt attests to the recorded execution result within SKAVUR's trust boundary. It does not prove that the script's claims are true.
 
 Verified execution does not mean verified correctness.
+
+Skavur separates five responsibilities:
+
+1. **AI builder** proposes the action.
+2. **Independent reviewer** challenges and audits the proposal.
+3. **Authorised operator** retains decision-making authority.
+4. **Skavur** authenticates, executes and records.
+5. **Independent verification** checks the actual outcome.
+
+There is a fundamental distinction between a Skavur defect and a user-script defect. Skavur's responsibility is to authenticate the approval, preserve script integrity, enforce its documented execution controls and return accurate, verifiable evidence. The user's responsibility is to decide what script to submit, review its contents, approve execution and accept the consequences of its intended behaviour. If Skavur executes an unauthorised or altered script, that is a Skavur defect. If an approved script does what it was written to do, that is not inherently a Skavur defect.
+
+**Skavur verifies execution, not correctness. The script is yours. The decision is yours. Skavur is responsible for enforcing its documented execution guarantees.**
+
+Skavur is the transport layer and the seatbelt. Use it at your own risk. It is a narrow primitive: nothing changes on the machine unless an approved script runs, and every run leaves a signed receipt. What people build on that guarantee — agency delivery with cryptographic hand-over, exploit-response playbooks, audit packs, compliance evidence, education, controlled AI loops — will keep expanding; the tool itself stays narrow and honest.
+
+Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet (one approval public key per server), and undo is not guaranteed. A bad script can still do damage if you approve it; that residual risk belongs to the script owner and cannot be engineered away completely.
