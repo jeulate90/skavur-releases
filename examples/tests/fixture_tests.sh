@@ -72,6 +72,48 @@ check "rollback conflict keeps new file" contains "$A/src/one.txt" "new"
 check "rollback restores other file" contains "$A/src/two words.txt" "two"
 check "rollback does not claim conflict restored" not_contains "$A/rb.out" "restored $A/src/one.txt"
 
+# Race (B-R01): a file created between the existence check and the move
+# must not be overwritten. Stub ln and mv so whichever the rollback uses
+# creates the destination first, then delegates to the real command.
+A2=$TMP/archive-race; mkdir -p "$A2/src" "$A2/base" "$A2/bin"
+printf 'orig\n' > "$A2/src/r.txt"
+cp "$A/bin/systemctl" "$A2/bin/systemctl"
+configure "$HERE/build_archive_files_reversible.sh" "$A2/run.sh" \
+  "FILES=$A2/src/r.txt" "SERVICES=svc" "ARCH_BASE=$A2/base" \
+  "ARCH_OWNER=$(id -un):$(id -gn)"
+PATH="$A2/bin:$PATH" bash "$A2/run.sh" > "$A2/out" 2>&1; rc=$?
+check "race archive exit 0" test "$rc" -eq 0
+arch2=$(find "$A2/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+for tool in ln mv; do
+  cat > "$A2/bin/$tool" <<EOS
+#!/usr/bin/env bash
+[ -e "$A2/src/r.txt" ] || printf 'race-new\n' > "$A2/src/r.txt"
+exec /bin/$tool "\$@"
+EOS
+  chmod +x "$A2/bin/$tool"
+done
+PATH="$A2/bin:$PATH" bash "$arch2/rollback.sh" > "$A2/rb.out" 2>&1; rc=$?
+check "race rollback exits nonzero" test "$rc" -ne 0
+check "race rollback keeps new file" contains "$A2/src/r.txt" "race-new"
+check "race rollback keeps archived copy" test -f "$arch2/files$A2/src/r.txt"
+
+# Cross-filesystem fallback: ln always fails, destination absent, so the
+# rollback must restore by exclusive-create copy, preserving mode.
+A3=$TMP/archive-xfs; mkdir -p "$A3/src" "$A3/base" "$A3/bin"
+printf 'xfs\n' > "$A3/src/x.txt"; chmod 640 "$A3/src/x.txt"
+cp "$A/bin/systemctl" "$A3/bin/systemctl"
+configure "$HERE/build_archive_files_reversible.sh" "$A3/run.sh" \
+  "FILES=$A3/src/x.txt" "SERVICES=svc" "ARCH_BASE=$A3/base" \
+  "ARCH_OWNER=$(id -un):$(id -gn)"
+PATH="$A3/bin:$PATH" bash "$A3/run.sh" > "$A3/out" 2>&1; rc=$?
+check "xfs archive exit 0" test "$rc" -eq 0
+arch3=$(find "$A3/base" -maxdepth 1 -type d -name 'env-archive-*' | head -n1)
+printf '#!/usr/bin/env bash\nexit 1\n' > "$A3/bin/ln"; chmod +x "$A3/bin/ln"
+PATH="$A3/bin:$PATH" bash "$arch3/rollback.sh" > "$A3/rb.out" 2>&1; rc=$?
+check "xfs rollback exit 0" test "$rc" -eq 0
+check "xfs rollback restores content" contains "$A3/src/x.txt" "xfs"
+check "xfs rollback preserves mode" test "$(stat -c %a "$A3/src/x.txt")" = 640
+
 # Interruption right after a move: manifest must already know the file.
 B=$TMP/interrupt; mkdir -p "$B/src" "$B/base" "$B/bin"
 printf 'x\n' > "$B/src/x.txt"
@@ -121,6 +163,8 @@ cat > "$D/backup-prog" <<EOF
 #!/usr/bin/env bash
 gpg --batch --passphrase "$canary" --symmetric backup.tar
 gpg --batch --passphrase "\$BACKUP_PASSPHRASE" --symmetric backup.tar
+gpg --batch --passphrase "--FlagCanary-999" --symmetric backup.tar
+gpg --batch --FlagCanary2-888 --symmetric backup.tar
 EOF
 cat > "$D/bin/systemctl" <<EOF
 #!/usr/bin/env bash
@@ -133,6 +177,8 @@ EXPECT_MIN=1 PATH="$D/bin:$PATH" bash "$D/run.sh" > "$D/out" 2>&1; rc=$?
 check "backup decrypt-list exit 0" test "$rc" -eq 0
 check "backup canary not printed" not_contains "$D/out" "$canary"
 check "backup claim is decrypt-and-list only" contains "$D/out" "decrypt-and-list"
+check "backup flag-shaped passphrase not printed" not_contains "$D/out" "FlagCanary"
+check "backup GPGLINE still names known options" contains "$D/out" "passphrase"
 
 # ---------- home access: journal masked, claim scoped, prefix boundary ----------
 E=$TMP/home; mkdir -p "$E/alice" "$E/alice2" "$E/bin" "$E/proc"
@@ -165,6 +211,20 @@ check "home journal canary not printed" not_contains "$E/out" "JournalCanary-678
 check "home journal count reported" contains "$E/out" "permission_denied_since_change=1"
 check "home claim scoped" contains "$E/out" "checked scope"
 check "home no overbroad claim" not_contains "$E/out" "no non-owner user needs it"
+# Exact home reference without trailing slash (B-R05) is still a blocker.
+E2=$TMP/home-exact; mkdir -p "$E2/bin"
+cp "$E/bin/docker" "$E/bin/journalctl" "$E/bin/getent" "$E2/bin/"
+cat > "$E2/bin/systemctl" <<EOF
+#!/usr/bin/env bash
+printf 'User=carol\\nGroup=carol\\nActiveState=active\\nWorkingDirectory=/other\\nExecStart={ path=/bin/x ; argv[]=/bin/x $E/alice ; }\\n'
+EOF
+chmod +x "$E2/bin/"*
+configure "$HERE/rootread_home_access_check.sh" "$E2/run.sh" \
+  "HOME_DIR=$E/alice" "HOME_USER=alice" "HOME_UID=1000" "HOME_GROUP=alice" \
+  "UNITS=svc" "PROC_ROOT=$E/proc"
+PATH="$E2/bin:$PATH" bash "$E2/run.sh" > "$E2/out" 2>&1; rc=$?
+check "home exact reference blocks" test "$rc" -ne 0
+check "home exact reference reported" contains "$E2/out" "references_home"
 
 # ---------- receipt scan: multiline/quoted masking, missing job, checksum line ----------
 F=$TMP/receipts; mkdir -p "$F/store"
@@ -177,6 +237,14 @@ sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa password
 ShortCanary
 -----END PRIVATE KEY-----
 echo done
+EOF
+# Evidence output: masking must see the whole file before FACT filtering,
+# or a multiline secret whose continuation starts with FACT leaks (B-R03).
+cat > "$F/store/job1.evidence" <<'EOF'
+FACT normal=ok
+password="start
+FACT EvidenceCanary-777"
+RESULT done
 EOF
 configure "$HERE/rootread_receipt_secret_scan.sh" "$F/run.sh" \
   "DIRS=$F/store" "JOBS=job1 jobMissing"
@@ -192,6 +260,33 @@ configure "$HERE/rootread_receipt_secret_scan.sh" "$F/run2.sh" \
   "DIRS=$F/store" "JOBS=job1"
 bash "$F/run2.sh" > "$F/out2" 2>&1; rc=$?
 check "receipt found job exit 0" test "$rc" -eq 0
+check "receipt evidence multiline canary masked" not_contains "$F/out2" "EvidenceCanary"
+check "receipt evidence normal FACT kept" contains "$F/out2" "FACT normal=ok"
+# Exact job only (B-R04): job10 must not satisfy a request for job1.
+F2=$TMP/receipts-substring; mkdir -p "$F2/store"
+printf 'echo clean\n' > "$F2/store/job10.sh"
+printf 'echo clean\n' > "$F2/store/xjob1.sh"
+configure "$HERE/rootread_receipt_secret_scan.sh" "$F2/run.sh" \
+  "DIRS=$F2/store" "JOBS=job1"
+bash "$F2/run.sh" > "$F2/out" 2>&1; rc=$?
+check "receipt substring job does not count" test "$rc" -ne 0
+check "receipt substring job reported missing" contains "$F2/out" "stored_files=none"
+# Unreadable directory is incomplete, never silently ignored (B-R04).
+# Root bypasses permission bits, so this probe only bites non-root.
+F3=$TMP/receipts-unreadable; mkdir -p "$F3/store/sub"
+printf 'echo clean\n' > "$F3/store/job1.sh"
+printf 'echo clean\n' > "$F3/store/sub/job1.sh"
+chmod 000 "$F3/store/sub"
+configure "$HERE/rootread_receipt_secret_scan.sh" "$F3/run.sh" \
+  "DIRS=$F3/store" "JOBS=job1"
+bash "$F3/run.sh" > "$F3/out" 2>&1; rc=$?
+chmod 755 "$F3/store/sub"
+if [ "$(id -u)" -eq 0 ]; then
+  pass "receipt unreadable dir probe skipped as root"
+else
+  check "receipt unreadable dir is incomplete" test "$rc" -ne 0
+  check "receipt unreadable dir marked" contains "$F3/out" "INCOMPLETE"
+fi
 
 # ---------- stale secret copies: generic backup dir, missing root, no false claim ----------
 G=$TMP/stale; mkdir -p "$G/app/backups" "$G/bin" "$G/proc"
@@ -219,6 +314,29 @@ configure "$HERE/rootread_stale_secret_copies.sh" "$G/run2.sh" \
 PATH="$G/bin:$PATH" bash "$G/run2.sh" > "$G/out2" 2>&1; rc=$?
 check "stale missing root is incomplete" test "$rc" -ne 0
 check "stale missing root marked" contains "$G/out2" "INCOMPLETE"
+# Failed fd inspection is incomplete, never ignored (B-R06): an fd entry
+# that cannot be readlinked (here: not a symlink) must not pass silently.
+mkdir -p "$G/badproc/999/fd"
+printf 'x\n' > "$G/badproc/999/fd/3"
+configure "$HERE/rootread_stale_secret_copies.sh" "$G/run3.sh" \
+  "ROOTS=$G/app" "NOT_APP_FOLDERS=" "CRON_PATHS=$G/crontab" "PROC_ROOT=$G/badproc"
+PATH="$G/bin:$PATH" bash "$G/run3.sh" > "$G/out3" 2>&1; rc=$?
+check "stale fd inspection failure is incomplete" test "$rc" -ne 0
+check "stale fd inspection failure marked" contains "$G/out3" "proc_fd"
+# Unreadable folder in a root is incomplete (non-root probe; root bypasses).
+G2=$TMP/stale-unreadable; mkdir -p "$G2/app/secret-dir"
+printf 'API_KEY=StaleCanary-000\n' > "$G2/app/secret-dir/.env.bak"
+chmod 000 "$G2/app/secret-dir"
+configure "$HERE/rootread_stale_secret_copies.sh" "$G2/run.sh" \
+  "ROOTS=$G2/app" "NOT_APP_FOLDERS=" "CRON_PATHS=$G/crontab" "PROC_ROOT=$G/proc"
+PATH="$G/bin:$PATH" bash "$G2/run.sh" > "$G2/out" 2>&1; rc=$?
+chmod 755 "$G2/app/secret-dir"
+if [ "$(id -u)" -eq 0 ]; then
+  pass "stale unreadable dir probe skipped as root"
+else
+  check "stale unreadable dir is incomplete" test "$rc" -ne 0
+  check "stale unreadable dir marked" contains "$G2/out" "INCOMPLETE"
+fi
 
 echo "fixture failures=$failures"
 [ "$failures" -eq 0 ]

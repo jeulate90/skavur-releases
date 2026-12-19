@@ -60,7 +60,15 @@ for u in $UNITS; do
   fact "unit=$u user=${usr:-root} group=${grp:--} active=$st workdir=${wd:--}"
   if ! ok_user "${usr:-root}"; then
     if in_home "$wd"; then block "unit=$u runs_as=$usr workdir_in_home"
-    elif printf '%s\n' "$props" | grep -Fq -- "$HOME_DIR/"; then block "unit=$u runs_as=$usr references_home"
+    elif printf '%s\n' "$props" | HOME_DIR="$HOME_DIR" /usr/bin/python3 -I -B -c '
+import os,re,sys
+home=os.environ["HOME_DIR"]
+# Exact home or a path under it, as a whole path component: matches
+# /home/alice, /home/alice/, /home/alice/x and quoted/colon/space forms,
+# but not /home/alice2 or /x/home/alice.
+pat=re.compile(r"(?<![A-Za-z0-9_.\-/])"+re.escape(home)+r"(?=/|[\s\"'"'"':;,}\]]|$)")
+sys.exit(0 if pat.search(sys.stdin.read()) else 1)
+'; then block "unit=$u runs_as=$usr references_home"
     else fact "unit=$u non_owner_user=$usr (no home reference in checked properties)"; fi
   fi
 done

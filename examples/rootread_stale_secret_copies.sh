@@ -107,7 +107,12 @@ for pid in pids:
         continue
     for fd in fds:
         try: opened.add(os.readlink(os.path.join(fd_dir, fd)))
-        except OSError: pass  # fd closed during scan; process check is a snapshot
+        except FileNotFoundError: pass  # fd closed during scan; snapshot
+        except OSError:
+            # Permission-denied or otherwise failed inspection is
+            # incomplete, never silently ignored: an open copy could
+            # be missed and reported as unreferenced.
+            gap(f"proc_fd_inspection_failed pid={pid}"); break
 units_text = b""
 try:
     lu = subprocess.run(["systemctl","list-unit-files","--no-legend","--no-pager","--type=service,timer"],
@@ -142,8 +147,9 @@ DEADLINE = time.monotonic() + 150
 def late(): return time.monotonic() > DEADLINE
 scan_cache = {}
 def code_mentions(folder, keys):
-    # True: a key appears. False: checked, absent. None: could not check
-    # everything (deadline, unreadable or oversized file) -> unknown.
+    # Returns (hit, unknown). hit: a key appears. unknown: part of the
+    # folder could not be checked (deadline, unreadable or oversized
+    # file, walk error) -> incomplete even when a hit was found.
     if folder not in scan_cache:
         files = []; unknown = False
         def onerr(e): 
@@ -157,16 +163,17 @@ def code_mentions(folder, keys):
             if late(): unknown = True; break
         scan_cache[folder] = (files, unknown)
     files, unknown = scan_cache[folder]
+    hit = False
     for path in files:
-        if late(): return None
+        if late(): return hit, True
         try:
             if os.path.getsize(path) >= 512*1024:
                 unknown = True; continue
             data = read(path)
         except Exception:
             unknown = True; continue
-        if any(k in data for k in keys): return True
-    return None if unknown else False
+        if any(k in data for k in keys): hit = True
+    return hit, unknown
 NO_CODE_SCAN = tuple(os.environ.get("NOT_APP_FOLDERS","/etc").split())
 
 # 3. per copy: metadata, refs, comparison with live .env (counts only)
@@ -190,12 +197,11 @@ for p in found:
         code = "app_code=not_scanned_configured"
         unknown = True
     else:
-        hit = code_mentions(str(app_root), keys)
-        if hit is None:
-            code = "app_code=UNKNOWN"; unknown = True; gap(f"app_code_scan_incomplete {p}")
-        else:
-            code = f"app_code_mentions={'yes' if hit else 'no'}"
-            if hit: refs.append("app_code_name")
+        hit, scan_unknown = code_mentions(str(app_root), keys)
+        if scan_unknown:
+            unknown = True; gap(f"app_code_scan_incomplete {p}")
+        code = f"app_code_mentions={'yes' if hit else 'no'}" + ("_partial" if scan_unknown else "")
+        if hit: refs.append("app_code_name")
     live = app_root / ".env" if broot is not None else None
     if live is None:
         m = re.match(r"(.*?\.env)(?=[._-])", p.name)

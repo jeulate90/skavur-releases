@@ -11,8 +11,10 @@ ARCH_OWNER="root:root"            # archive owner; keep root:root in production
 for v in FILES SERVICES ARCH_BASE ARCH_OWNER; do case "${!v}" in *CHANGE_ME*) echo "SCRIPT FAILED - set $v in the CONFIGURE block first"; echo state_mutation_performed=false; echo restart_performed=false; echo external_send=false; exit 1;; esac; done
 # Move a list of files (proven unused by a recon first) into a root-only archive folder.
 # The manifest is written before the first move, so an interruption at any point
-# leaves a rollback that knows every file. Rollback never overwrites: if a new
-# file exists at an original path it reports a conflict and exits nonzero.
+# leaves a rollback that knows every file. Rollback never overwrites, not
+# even a file created between its check and the move (atomic hardlink or
+# exclusive-create copy): a new file at an original path is a conflict,
+# reported with nonzero exit, and the archived copy is kept.
 # Prints counts and paths only, never contents. Delete the archive after ~14 days.
 set -Eeuo pipefail
 TS=$(date -u +%Y%m%dT%H%M%SZ)
@@ -56,9 +58,12 @@ chmod 600 "$ARCH/moved.list"
 sync "$ARCH/moved.list" 2>/dev/null || true
 {
   echo '#!/usr/bin/env bash'
-  echo '# Moves archived files back. Never overwrites: a new file at an original'
-  echo '# path is a conflict (reported, nonzero exit). Files that never moved'
-  echo '# (original present, archive absent) are skipped. Owner/mode/times kept by mv.'
+  echo '# Moves archived files back. Never overwrites, not even a file created'
+  echo '# between the existence check and the move: restore is an atomic'
+  echo '# hardlink (fails if the path exists), or an exclusive-create copy'
+  echo '# across filesystems. A new file at an original path is a conflict'
+  echo '# (reported, nonzero exit, archived copy kept). Files that never moved'
+  echo '# (original present, archive absent) are skipped.'
   echo 'set -u'
   printf 'ARCH=%q\n' "$ARCH"
   cat <<'EOS'
@@ -73,8 +78,28 @@ while IFS= read -r p; do
   fi
   if [ ! -f "$src" ] || [ -L "$src" ]; then echo "missing_archived $p"; rc=1; continue; fi
   mkdir -p -- "$(dirname -- "$p")" || { echo "restore_failed $p"; rc=1; continue; }
-  if mv -- "$src" "$p" && [ -f "$p" ] && [ ! -e "$src" ]; then echo "restored $p";
-  else echo "restore_failed $p"; rc=1; fi
+  # Atomic no-clobber: ln fails if $p appeared since the check above.
+  if ln -- "$src" "$p" 2>/dev/null; then
+    if rm -- "$src" && [ -f "$p" ]; then echo "restored $p";
+    else echo "restore_failed $p"; rc=1; fi
+    continue
+  fi
+  if [ -e "$p" ] || [ -L "$p" ]; then
+    echo "conflict $p (new file in place, archived copy kept)"; rc=1; continue
+  fi
+  # Cross-filesystem (ln cannot link): exclusive-create copy via noclobber,
+  # which also fails rather than overwriting if $p appeared meanwhile.
+  if ( set -C; cat -- "$src" > "$p" ) 2>/dev/null; then
+    chown --reference="$src" -- "$p" 2>/dev/null || true
+    chmod --reference="$src" -- "$p" 2>/dev/null || true
+    touch -r "$src" -- "$p" 2>/dev/null || true
+    if rm -- "$src" && [ -f "$p" ]; then echo "restored $p";
+    else echo "restore_failed $p"; rc=1; fi
+  elif [ -e "$p" ] || [ -L "$p" ]; then
+    echo "conflict_or_partial $p (archived copy kept)"; rc=1
+  else
+    echo "restore_failed $p"; rc=1
+  fi
 done < "$ARCH/moved.list"
 exit $rc
 EOS

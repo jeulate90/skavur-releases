@@ -4,7 +4,7 @@
 # Generic pattern from real use. Fill in the CONFIGURE block, have it audited, then run.
 # ---- CONFIGURE ----
 DIRS="CHANGE_ME"   # where Skavur stores jobs and evidence on this server, space separated
-JOBS="CHANGE_ME"   # job ids from skavur history, space separated
+JOBS="CHANGE_ME"   # exact job ids from skavur history, space separated (stored file stem: <job> or <job>.<ext>)
 # ---- refuse to run until configured ----
 for v in DIRS JOBS; do case "${!v}" in ""|*CHANGE_ME*) echo "SCRIPT FAILED - set $v in the CONFIGURE block first"; echo state_mutation_performed=false; echo restart_performed=false; echo external_send=false; exit 1;; esac; done
 # rootread_ audit: print the stored scripts of the runs you name, MASKED,
@@ -77,9 +77,20 @@ PY
 read -ra DIR_LIST <<< "$DIRS"
 for d in "${DIR_LIST[@]}"; do [ -d "$d" ] || bad "dir_absent=$d"; done
 found=0
+hits_tmp=$(mktemp) || { echo "SCRIPT FAILED - no temp file"; exit 1; }
+trap 'rm -f -- "$hits_tmp"' EXIT
 for j in $JOBS; do
   case "$j" in *[!A-Za-z0-9._-]*) bad "job=$j invalid_id"; continue;; esac
-  mapfile -d '' hits < <(find "${DIR_LIST[@]}" -maxdepth 4 \( -type f -o -type l \) -name "*${j}*" -print0 2>/dev/null | sort -z)
+  # Exact job only: <job> or <job>.<ext>. A substring match would let
+  # job10 satisfy a request for job1 and report a missing job as found.
+  # A find failure (e.g. unreadable directory) is incomplete, never
+  # silently ignored: part of the store was not inspected.
+  if ! find "${DIR_LIST[@]}" -maxdepth 4 \( -type f -o -type l \) \
+       \( -name "$j" -o -name "$j.*" \) -print0 > "$hits_tmp" 2>/dev/null; then
+    bad "job=$j find_failed_unreadable_or_absent_dir"
+  fi
+  LC_ALL=C sort -z -o "$hits_tmp" "$hits_tmp" 2>/dev/null || bad "job=$j sort_failed"
+  mapfile -d '' hits < "$hits_tmp"
   if [ "${#hits[@]}" -eq 0 ]; then bad "job=$j stored_files=none"; continue; fi
   for f in "${hits[@]}"; do
     if [ -L "$f" ]; then bad "job=$j file=$f symlink_not_scanned"; continue; fi
@@ -93,8 +104,12 @@ for j in $JOBS; do
             echo "----- END MASKED SCRIPT";;
       *.sha256|*.mode|*.sig) : ;;
       *)    echo "----- BEGIN MASKED OUTPUT (FACT/RESULT/SCRIPT lines) $(basename -- "$f")"
-            { grep -E '^(FACT|RESULT|SCRIPT|PACKET|GPGLINE|state_|restart_|external_)' -- "$f" || true; } \
-              | mask | cut -c1-220 | head -n 120 | sed 's/^/OUTPUT /'
+            # Mask the whole file first, then filter. Filtering first
+            # loses multiline context: a secret continuation line that
+            # starts with FACT would pass the filter unmasked.
+            mask < "$f" \
+              | { grep -E '^(FACT|RESULT|SCRIPT|PACKET|GPGLINE|state_|restart_|external_)' || true; } \
+              | cut -c1-220 | head -n 120 | sed 's/^/OUTPUT /'
             echo "----- END MASKED OUTPUT";;
     esac
   done

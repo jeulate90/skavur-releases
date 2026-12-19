@@ -13,7 +13,8 @@ for v in OUTBOX PROG UNIT; do case "${!v}" in ""|*CHANGE_ME*) echo "SCRIPT FAILE
 # contents, or a full restore.
 # Plaintext is streamed gpg -> tar -tz through pipes only: nothing decrypted
 # is written to disk. No secret is printed: program lines are reported by
-# line number and option names only, never values, quoted or not.
+# line number and allowlisted option names only, never values, quoted,
+# flag-shaped, or not.
 # Side effects: a private temp GNUPGHOME (0700) and its gpg-agent, both
 # removed on exit; --no-symkey-cache so no passphrase is cached anywhere.
 set -uo pipefail
@@ -45,18 +46,26 @@ else
 fi
 fact "unit_environment_files=[${envfiles[*]:-}]"
 
-# gpg lines of the program: line numbers and option names only. Values,
-# quoted literals and paths from those lines are never printed, so a
-# quoted credential on a gpg line cannot leak through this report.
+# gpg lines of the program: line numbers and known option names only.
+# Values are never printed. Option names are allowlisted, because a
+# passphrase value can itself be flag-shaped (--passphrase "--secret"):
+# an unknown --word is counted, never named, so it cannot leak here.
 gl=""
 if [ -r "$PROG" ]; then
   gl=$(grep -n -v '^[[:space:]]*#' -- "$PROG" 2>/dev/null | grep -E '(^|[^[:alnum:]_])gpg[[:space:]]' || true)
 fi
+known_opts=" batch symmetric decrypt encrypt sign verify armor output homedir passphrase passphrase-file passphrase-fd pinentry-mode no-tty quiet yes force cipher-algo digest-algo compress-algo s2k-mode s2k-digest-algo s2k-count no-symkey-cache recipient default-recipient trust-model always-trust keyring secret-keyring options status-fd logger-fd with-fingerprint list-keys list-secret-keys gen-key quick-gen-key export import delete-keys fingerprint verbose debug-level disable-dirmngr no-options require-secmem "
 while IFS= read -r line; do
   [ -n "$line" ] || continue
   ln=${line%%:*}
-  opts=$(printf '%s' "$line" | grep -oE -- '--[a-zA-Z][a-zA-Z0-9-]*' | sort -u | paste -sd' ' -)
-  echo "GPGLINE line=$ln options=[$opts]"
+  opts=""; unknown_opts=0
+  for o in $(printf '%s' "$line" | grep -oE -- '--[a-zA-Z][a-zA-Z0-9-]*' | sed 's/^--//' | sort -u); do
+    case "$known_opts" in
+      *" $o "*) opts="${opts:+$opts }$o";;
+      *) unknown_opts=$((unknown_opts+1));;
+    esac
+  done
+  echo "GPGLINE line=$ln options=[$opts] unknown_options=$unknown_opts"
 done <<< "$gl"
 [ -n "$gl" ] || bad "no_gpg_line_in_program"
 
