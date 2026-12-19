@@ -89,3 +89,12 @@ sha256sum skavur-linux-amd64
 ## 📜 Licence
 
 Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide.
+## Security and responsibility boundary
+
+SKAVUR is a secure, human-authorised execution and evidence layer. It verifies that a script ran as recorded. It does not judge whether the script is correct, safe, complete or achieves its intended outcome.
+
+The script's author and reviewers are responsible for its quality, its validation logic and how well its rollback works. The human operator keeps final authority over execution.
+
+A verified receipt attests to the recorded execution result within SKAVUR's trust boundary. It does not prove that the script's claims are true.
+
+Verified execution does not mean verified correctness.
