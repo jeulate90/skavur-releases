@@ -25,6 +25,7 @@ Proof before "done".       No next layer while this one is red.
 
 When speed and durability conflict, durability wins.
 
+
 ## 💬 2. Your first reply
 
 If the human has not said what they want, ask. Otherwise:
@@ -135,6 +136,17 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 - In `build` and `emergency`, `/tmp` and `/var/tmp` are private to the Skavur service. The human cannot see them, and they are wiped when the service restarts. Keep evidence and backups in `/var/lib/skavur-runs/`.
 - With the standard setup (`skavur init --apply`), the service is limited to 512 MB of memory and half a CPU core, and it cannot change kernel settings or create setuid files. If a job needs more time or memory, tell the human, start it as a named systemd service they can see and stop, and check it with the next script.
 - Audit scripts must not write files anywhere, not even temporary ones. They arrive through standard input. Add `</dev/null` to commands that might read input, and avoid here-documents and here-strings, which may need to write a temporary file.
+
+**Exit codes**
+
+- `grep` returns 1 for no match. That is a result, not a failure. Return 2 or more means the check failed: mark it incomplete.
+- `grep -c` prints `0` and returns 1 when nothing matches. Accept return 1 only when the output is `0`; return 2 or more is incomplete.
+- `timeout` returns 124 when it stops a command. That is incomplete, never "no match".
+- Never use `find ... | xargs grep`. `xargs` returns 123 when any `grep` finds nothing. Use `find -exec grep -lF pattern {} +` and handle its exit code explicitly.
+- Never pipe into `head` under `pipefail`. A closed pipe can return 141 and fail a correct script. Limit output by counting lines in the script.
+- Never run `find` over several paths that may not exist. Test each directory with `[ -d ]` first and print a FACT line for each.
+- Every command that can return 1 in normal use (`grep`, `diff`, `stat`, `ls`) gets its exit code checked by name. No bare `|| true` on a check.
+- A failed inspection prints UNKNOWN, marks the run incomplete, and never prints "none found".
 
 ## 📋 6. Report findings the same way every time
 
@@ -265,7 +277,7 @@ facts() {
 fail() { # fail "reason" "next step"
   local last
   trap - ERR; set +e
-  last="$(tail -n 30 "$EVIDENCE_FILE")"
+  last="$(tail -n 30 "$EVIDENCE_FILE" | sed -E 's/(Bearer|Basic|Token)[[:space:]]+[^[:space:]]+/\1 <masked>/Ig; s/((pass(word|phrase)?|passwd|secret|token|api[_-]?key|auth[A-Za-z]*|credential)[A-Za-z0-9_]*[[:space:]]*[:=][[:space:]]*)[^[:space:]<]+/\1<masked>/Ig')"
   if [ "$CHANGED" = true ]; then
     if quiet bash "$ROLLBACK"; then ROLLED_BACK=OK; else ROLLED_BACK=FAILED; fi
   fi
@@ -275,8 +287,7 @@ fail() { # fail "reason" "next step"
   say "reason=$1"
   say "rolled_back=$ROLLED_BACK"
   facts
-  say "last_output:"
-  say "$last"
+  say "last_output: withheld, see evidence_file"
   say "ACTION: ${2:-paste this block to your AI and ask for the smallest repair}"
   say "FAILURE COPY BLOCK END"
   say "SCRIPT FAILED - $1"
@@ -285,7 +296,7 @@ fail() { # fail "reason" "next step"
 
 on_error() { # exit code, line, command
   if [ "$BASH_SUBSHELL" -gt 0 ]; then exit "$1"; fi
-  fail "command failed at line $2 with exit $1: $3"
+  fail "command failed at line $2 with exit $1"
 }
 trap 'on_error "$?" "$LINENO" "$BASH_COMMAND"' ERR
 trap 'fail "stopped by the Skavur time limit" "split this into smaller steps"' TERM
@@ -327,6 +338,7 @@ done
 say "OK: backup ready (files=$n)"
 
 phase "CHANGE"
+say "FACT before: $SCOPE"
 CHANGED=true
 # WRITE: the one change. Make a temporary file next to the target, check it,
 # keep the owner and permissions, then mv it into place.
@@ -338,6 +350,8 @@ phase "VALIDATION"
 fail "template not filled in: VALIDATION"
 
 phase "FINAL"
+say "FACT after: $SCOPE"
+say "CARD: $SCOPE | rollback: bash $ROLLBACK"
 facts
 say "SCRIPT RAN CORRECTLY - $SCOPE"
 ```
@@ -427,6 +441,7 @@ decisions: <choices the human made, and why>
 do not touch: <things to leave alone>
 next step: <one action>
 undo: <backup or rollback path of the last change>
+changes: <one line per closed task: date - what changed - proof receipt - rollback path>
 ```
 
 Update the card itself, not only its notes. Every update changes the header lines first: updated, proven, last result, next step and undo. Never only append notes at the bottom: a fresh AI reads the top first and will act on whatever it says. If the top and the bottom disagree, the card is wrong. Fix it before handing it over.
@@ -523,6 +538,21 @@ If you have tools to run code, test the script before sending it. If you have no
 - Circuit breaker after three HOLDs: stop patching, list every fact, then simplify or split.
 - Rotate chats, not just AIs. Name every base by fingerprint. Fewer AIs per task: one builder and one or two auditors. Mind data shared with each provider.
 
+## Moving fast without losing track
+- A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
+- Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
+- Match the check to the risk:
+- A safe runner limits damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, A verified receipt proves recorded execution evidence, not the correctness of the script's assertions.
+- CI green is not an audit. CI proves the tests pass, not that they are the right tests.
+  - Read-only: run first, fix from the receipt, except new-teammate induction and unfamiliar-software probes, which are audited before running (sections above).
+  - Reliably reversible change (rollback tested or proven pattern, access cannot be lost), nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
+  - Irreversible (deleting, credentials, data, permissions without a rollback): audit before running.
+- The success line is printed only when every check behind it passed. A failed or skipped step, or an error the script swallowed, must end in "incomplete", never in success.
+- Every script has an overall time limit and reports "incomplete" when it runs out, where it can; an externally killed script may not report at all.
+- Test at realistic scale. A scan tested on five files can hang on five thousand. Scan only the folders the question needs.
+- Pass large data through pipes (audit lane) or files (build lane only; audit scripts write nothing), never as command arguments or environment variables: they have size limits and fail silently.
+- Receipts are permanent. Never print a secret value, a full config line or a full container inspect; print names, paths, permissions and counts. Mask before printing, and test the masking with planted fake secrets.
+
 If it failed: first list every fact in output and evidence. Only then decide fix, probe or new script.
 
 Checklist additions:
@@ -530,3 +560,7 @@ Checklist additions:
 [ ] Assumptions listed at the top, each with how it was checked
 [ ] Any "not checked" assumption has a probe planned or done
 [ ] Audit verdict quotes the file's sha256
+[ ] Build prints FACT lines before and after the change, and a CARD: line
+[ ] Overall time limit; failure or timeout ends in "incomplete", never success
+[ ] Tested at realistic scale; large data via pipes, not arguments
+[ ] Card line written when the task closes
