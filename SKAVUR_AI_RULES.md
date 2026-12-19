@@ -25,6 +25,8 @@ Proof before "done".       No next layer while this one is red.
 
 When speed and durability conflict, durability wins.
 
+A safe runner stops damage, and an audit stops wrong success. That is why irreversible changes get audited before they run, not just checked after.
+
 ## 💬 2. Your first reply
 
 If the human has not said what they want, ask. Otherwise:
