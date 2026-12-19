@@ -113,7 +113,7 @@ Skavur separates five responsibilities:
 4. **Skavur** authenticates, executes and records.
 5. **Independent verification** checks the actual outcome.
 
-There is a fundamental distinction between a Skavur defect and a user-script defect. Skavur's responsibility is to authenticate the approval, preserve script integrity, enforce its documented execution controls and return accurate, verifiable evidence. The user's responsibility is to decide what script to submit, review its contents, approve execution and accept the consequences of its intended behaviour. If Skavur executes an unauthorised or altered script, that is a Skavur defect. If an approved script does what it was written to do, that is not inherently a Skavur defect.
+There is a fundamental distinction between a Skavur defect and a user-script defect. Skavur's responsibility is to authenticate the approval, preserve script integrity, enforce its documented execution controls and return accurate, verifiable evidence. The user's responsibility is to decide what script to submit, review its contents, approve execution and accept the consequences of its intended behaviour.
 
 **Skavur verifies execution, not correctness. The script is yours. The decision is yours. Skavur is responsible for enforcing its documented execution guarantees.**
 
