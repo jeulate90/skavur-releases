@@ -1,6 +1,6 @@
 > Target specification for v1.8. Licensing enforcement and commands described here are not available in v1.7.2.
 
-# Skavur licence format 1.8
+# 📜 Skavur licence format 1.8
 
 Envelope: {"payload":"<base64 JSON>","key_id":"...","sig":"<base64>"}
 Ed25519 over raw payload bytes. Binary holds list of public keys for rotation. Private signing key offline, never repo/CI.

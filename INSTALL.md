@@ -1,10 +1,10 @@
-# Set up Skavur
+# 🚀 Set up Skavur
 
 Allow about half an hour the first time, including creating accounts and keys. Do the steps in order. Each one ends with what you should see. When a box has several lines, copy and run them one at a time, from top to bottom.
 
 **Use a spare server or virtual machine first.** Skavur v1.7.2 is the stable public baseline; the next invited beta is v1.8, and build and emergency scripts run as root: they can change anything on the server. Undo is not guaranteed, so keep your own server backups.
 
-## 1. What you need
+## 🧰 1. What you need
 
 - A Linux server with systemd, such as Ubuntu or Debian, and an account on it that can use `sudo`
 - A Windows, Mac or Linux computer
@@ -14,7 +14,7 @@ Skavur only connects over Tailscale, which is a private network between your own
 
 **Check:** run `tailscale status` on your computer. Your server is in the list. Note its name, such as `myserver.tail1234.ts.net`, or its `100.x` address.
 
-## 2. Install Skavur on your computer
+## 💻 2. Install Skavur on your computer
 
 Windows, in PowerShell:
 
@@ -58,7 +58,7 @@ If a Mac or Linux computer says `command not found`, run this once and open a ne
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
 
-## 3. Create your two keys on your computer
+## 🔑 3. Create your two keys on your computer
 
 **SSH key**, which lets your computer connect to the server. Skip this if you already have one.
 
@@ -91,7 +91,7 @@ cat ~/.ssh/id_ed25519.pub
 
 Never share the private keys. Those are `id_ed25519` without `.pub`, and `approve.key`.
 
-## 4. Install Skavur on the server
+## 🖥️ 4. Install Skavur on the server
 
 Sign in to your server and run:
 
@@ -117,7 +117,7 @@ This creates a user called `skavur-drop`, a private inbox folder and a service t
 
 **Check:** the last line is `SCRIPT RAN CORRECTLY - skavur server init applied`.
 
-## 5. Add your keys to the server
+## 🔐 5. Add your keys to the server
 
 Still on the server. Replace the text in capitals and keep the quotes.
 
@@ -140,7 +140,7 @@ If your server's SSH settings use `AllowUsers`, add `skavur-drop` to that list a
 
 **Check:** `systemctl is-active skavur` prints `active`.
 
-## 6. Connect the two
+## 🔗 6. Connect the two
 
 On your computer, use your server's name from step 1. Connect once by hand:
 
@@ -159,7 +159,7 @@ skavur doctor
 
 **Check:** the result is `DOCTOR OK`.
 
-## 7. Run your first script
+## ▶️ 7. Run your first script
 
 Download [`first-audit.sh`](https://github.com/jeulate90/skavur-releases/blob/main/first-audit.sh) with the download button on that page, then run:
 
@@ -173,7 +173,7 @@ The script reads the disk and memory on your server and changes nothing.
 
 **Check:** at the end you see `RESULT OK (receipt verified)`. You are ready to build.
 
-## 8. Every day
+## ☀️ 8. Every day
 
 Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/main/SKAVUR_AI_RULES.md) to your AI and say what you want to build. Download the script it makes, then run the command it gives you.
 
@@ -196,7 +196,7 @@ Run Skavur commands yourself. Any person or program that can use the terminal on
 
 Why build scripts run as root, and how that is controlled: [Why root, and how it is controlled](https://github.com/jeulate90/skavur-releases/blob/main/docs/WHY_ROOT.md).
 
-## If something goes wrong
+## 🛠️ If something goes wrong
 
 | You see | Do this |
 |---|---|
@@ -212,7 +212,7 @@ Why build scripts run as root, and how that is controlled: [Why root, and how it
 | `the download ... is not finished` | Your browser is holding the file. Choose to keep it |
 | No output | On the server, run `systemctl status skavur` |
 
-## If a run was cut off
+## ✂️ If a run was cut off
 
 If your window closes, your computer sleeps or your connection drops during a run, the server can finish the script without you.
 
@@ -232,7 +232,7 @@ sudo sh -c 'cat "$(ls -t /var/log/skavur/*.evidence | head -n 1)"'
 
 **Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If you see an older script, yours has not finished or never arrived. Wait 15 minutes, the longest a script may run, and look again.
 
-## Update
+## 🔄 Update
 
 Update your computer with step 2. On the server, keep a copy of the old version, repeat the first part of step 4, then restart:
 
@@ -243,7 +243,7 @@ sudo systemctl restart skavur                     # after step 4
 
 Your keys and pairing stay. To go back, copy the old file over the new one and restart again.
 
-## Back up
+## 💾 Back up
 
 Include these in your server backup. Without them you have to pair again:
 
@@ -253,7 +253,7 @@ Include these in your server backup. Without them you have to pair again:
 
 Scripts keep their own backups in `/var/lib/skavur-runs/`.
 
-## Remove Skavur from the server
+## 🗑️ Remove Skavur from the server
 
 ```bash
 sudo systemctl disable --now skavur
@@ -263,7 +263,7 @@ sudo systemctl daemon-reload
 
 This keeps your keys, logs and backups. Delete the folders listed above only when you are sure you no longer need them.
 
-## Optional: limit what can connect
+## 🛡️ Optional: limit what can connect
 
 By default, every device in your Tailscale network can reach every other one. In the Tailscale admin console you can allow only your computer to reach the server, on port 22. A new rule limits nothing until you also remove the default rule that allows everything, so check your other devices first.
 Server needs: Ubuntu 22.04+ or Debian, 1 CPU, 1 GB memory minimum. A cheap VPS from any provider works.

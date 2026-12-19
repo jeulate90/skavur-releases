@@ -1,10 +1,10 @@
-# Why root, and how it's controlled
+# 🔐 Why root, and how it's controlled
 
 Skavur build and emergency scripts run as root because real server work needs it: installing packages, changing system configuration, managing services and fixing permissions. Pretending otherwise would make the tool useless for the job it exists to do.
 
 Root is powerful, so Skavur controls how it is reached.
 
-## The AI never holds root
+## 🤖 The AI never holds root
 
 The AI writes a script as a file. It does not get a shell on your server, your approval key, or your credentials.
 
@@ -12,7 +12,7 @@ You approve by running one command in your own terminal. Skavur runs the last fi
 
 Change one byte after approval and the approved hash no longer matches.
 
-## Three lanes, three levels of power
+## 🛣️ Three lanes, three levels of power
 
 | Lane | Power | Use |
 |---|---|---|
@@ -24,7 +24,7 @@ A script declares its lane. If the declared lane does not match the command you 
 
 Audits do not need root, so they do not get it. When a check truly needs root-only information, the rules require a read-only `rootread_` build script and tell you plainly: "This only reads, but it needs root."
 
-## Approval is a boundary, not a password prompt
+## ✋ Approval is a boundary, not a password prompt
 
 Skavur does not make you type confirmation words. Friction is not security.
 
@@ -40,7 +40,7 @@ Security comes from architecture:
 
 Honest limit: approval proves the operator invoked that exact script from an interactive terminal. It does not prove a different human reviewed it, and it cannot make a bad script safe. Read the preview. That is why it exists.
 
-## Root, with receipts
+## 🧾 Root, with receipts
 
 Every run streams live output and ends with a runner-signed receipt. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
 
@@ -48,6 +48,6 @@ Skavur itself never reboots your server, and its rules forbid scripts from doing
 
 If a change needs a reboot, the script reports: `reboot needed for this change to take effect`. You decide when. Then a quick audit confirms everything came back up.
 
-## The rule in one line
+## 📌 The rule in one line
 
 AI proposes. You approve. Skavur proves it.
