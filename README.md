@@ -10,7 +10,7 @@ Skavur is a tool for building real software with AI, on your own server. It is m
 
 You keep the idea and the decisions. Any AI chat writes the scripts. Skavur runs the ones you approve and shows you proof of what happened.
 
-> **Status: invited beta, v1.7.2 is out.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
+> **Status: v1.7.2 is the stable public baseline. The next invited beta is v1.8.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
 
 ## 🪜 How it works
 
@@ -30,7 +30,7 @@ Use any AI chat, and switch when you want. Free plans work too, but they have da
 
 ## 🎓 New here? Start with Skavur Academy
 
-New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): 31 free lessons, including week-one company website project that take you from the basics to your first Skavur project, one small step at a time. Most lessons use free videos from other teachers. The final Skavur module has written steps you can follow today; Skavur's own videos for it are coming soon. Already know a topic? Skip it and move on.
+New to servers, terminals or building with AI? Follow [**Skavur Academy**](SKAVUR_ACADEMY.md): 31 free lessons, including week-one company website project that take you from the basics to your first Skavur project, one small step at a time. Most lessons use free videos from other teachers. The Skavur project module has written steps you can follow today; Skavur's own videos for it are coming soon. Already know a topic? Skip it and move on.
 
 ## 🚀 Install
 
@@ -64,6 +64,10 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur build` | Makes one change |
 | `skavur emergency` | Repairs something that is broken |
 | `skavur preview build` | Shows you the script, runs nothing |
+| `skavur doctor` | Checks client and server health and versions |
+| `skavur history` | Shows recent runs |
+| `skavur pair` | Pairs this computer with your server |
+| `skavur version` | Shows the Skavur version |
 
 Run `skavur build` (or `skavur audit` / `skavur emergency`). Skavur runs the last downloaded file. The command is your approval.
 

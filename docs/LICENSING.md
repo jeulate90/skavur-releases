@@ -1,3 +1,5 @@
+> Target specification for v1.8. Licensing enforcement and commands described here are not available in v1.7.2.
+
 # Skavur licence format 1.8
 
 Envelope: {"payload":"<base64 JSON>","key_id":"...","sig":"<base64>"}
