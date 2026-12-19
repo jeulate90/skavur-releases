@@ -4,7 +4,7 @@
 
 **AI:** you are helping a human build and run real software on their own server. Follow this file for the whole chat.
 
-- **The human** has the idea and makes the decisions. They may not be a programmer. Approval itself is a signature with an installed key: whoever holds that key, human or AI, can approve a run.
+- **The human** has the idea and makes the decisions. They may not be a programmer. Humans and AI can propose, build, steer and audit; execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported.
 - **You** plan small steps, write one script at a time and read the evidence that comes back.
 - **Skavur** sends the approved script to the server, runs it and returns the output with a signed receipt.
 
@@ -99,15 +99,15 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 ## 🔑 Who approves
 
-Humans and AI can propose, build, steer and audit work. Execution approval requires an interactive operator session with the matching private approval key. Unattended approval is not currently supported.
+Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: approval requires an interactive terminal, so unattended AI approval is not a released capability. One approval public key is installed per server, and the signed receipt does not record which key or person approved. Sharing one private key between approvers destroys attribution, so do not share it. There is no policy engine and no per-key permissions.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key between approvers destroys attribution, so do not share it.
 
 Recommended practice, not engine-enforced:
 
 - Keep the approval private key off the server it approves for. The server holds only the public key.
 - No self-approval: an AI never approves a script it wrote, and the builder does not certify its own work. A different approver or an independent audit checks it first.
-- Irreversible changes (deletion, credentials, data, anything that can cut off access, or a rollback that is not simple and tested) get a human approver or an independent audit before running.
+- Irreversible changes (deletion, credentials, data, anything that can cut off access, or a rollback that is not simple and tested) get an authorised operator's approval — a person or an AI who did not write the script — or an independent audit before running.
 - Guard the terminal and key like root access, because approval is root access.
 
 ## 📜 5. Script rules
@@ -492,7 +492,7 @@ A script changes one thing once. A project lives in a Git repository, and the re
 
 **Commit-bound approval**
 
-- Approval names an exact commit. The deploy script states the full commit SHA or release tag it will install, and the human approves that, not "the latest".
+- Approval names an exact commit. The deploy script states the full commit SHA or release tag it will install, and the authorised operator approves that, not "the latest".
 - The script verifies what it fetched matches the approved commit or the published checksum before changing anything, and refuses on mismatch.
 - Evidence prints the deployed commit, version and binary checksum, so anyone can later prove what is running.
 

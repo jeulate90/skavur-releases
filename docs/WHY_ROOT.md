@@ -4,11 +4,11 @@ Skavur build and emergency scripts run as root because real server work needs it
 
 Root is powerful, so Skavur controls how it is reached.
 
-## 🤖 The AI never holds root
+## 🤖 The builder does not hold root
 
-The AI writes a script as a file. It does not get a shell on your server, your approval key, or your credentials.
+Whoever proposes a script — a person or an AI — writes it as a file. Proposing a script gives no shell on your server and no approval key. Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported.
 
-You approve by running one command in your own terminal. Skavur runs the last file you downloaded, hashes its exact bytes, signs that approval and sends it over your Tailnet; the runner verifies the hash, signature, server identity and replay state before anything runs.
+The authorised operator approves by running one command in an interactive operator session. Skavur takes the last file downloaded, hashes its exact bytes, signs that approval and sends it over your Tailnet; the runner verifies the hash, signature, server identity and replay state before anything runs.
 
 Change one byte after approval and the approved hash no longer matches.
 
@@ -38,16 +38,28 @@ Security comes from architecture:
 - Audit sandboxing as `nobody` with no network.
 - Time, memory and CPU limits on jobs, with containment checked where the server allows it.
 
-Honest limit: approval proves the operator invoked that exact script from an interactive terminal. It does not prove a different human reviewed it, and it cannot make a bad script safe. Read the preview. That is why it exists.
+Honest limit: the approval signature proves possession of the matching private approval key and binds that exact script, mode, server identity and expiry. The interactive-terminal check is client-side, so the signature itself does not prove the approval came from an interactive session, who the operator was, or that anyone else reviewed it, and it cannot make a bad script safe. Read the preview. That is why it exists.
 
 ## 🧾 Root, with receipts
 
-Every run streams live output and ends with a runner-signed receipt. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
+Runs stream live output, and a completed run ends with a runner-signed receipt. If a run is interrupted, there may be no final receipt and the outcome is unknown — never assume success. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
 
 Skavur itself never reboots your server, and its rules forbid scripts from doing it. Honest limit: a build runs as root, so a script that ignores the rule could still reboot. The preview is where you catch it; a warning in the lane check is planned.
 
-If a change needs a reboot, the script reports: `reboot needed for this change to take effect`. You decide when. Then a quick audit confirms everything came back up.
+If a change needs a reboot, the script reports: `reboot needed for this change to take effect`. The operator decides when. Then a quick audit confirms everything came back up.
+
+## ⚖️ Whose responsibility is what
+
+Skavur separates five responsibilities: a builder — person or AI — proposes, an independent reviewer challenges and audits, the authorised operator (person or AI) approves execution, Skavur transports, authenticates and records the evidence, and independent verification checks the actual outcome.
+
+**Skavur verifies execution, not correctness. The script is yours. The decision is yours.** An approved script's intended behaviour and its risk belong to the user. Skavur is the transport layer, the seatbelt and the evidence. It does not think and it does not run scripts on its own: only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
+
+**Shared responsibility, same idea as cloud providers.** Skavur's side: provide a controlled transport, an approval gate, hash binding, and signed receipts; make the execution path deliberate and leave evidence. User's side: protect their infrastructure, safeguard the approval key, review what they approve, keep backups, and own the consequences of the scripts they run. The customer remains responsible for their scripts and their environment; Skavur does not take that responsibility away, just as cloud providers do not take responsibility for what you run inside your instances or how you manage your keys and access.
+
+Honest limits today: one approval public key per server, no policy engine or per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. A bad script can still do damage if the operator approves it; that residual risk belongs to the script owner and cannot be engineered away completely.
+
+Skavur is a powerful tool and must be used with care. It gives you a clean, deliberate way to run scripts as root with evidence — and that power is exactly why the responsibility stays with the person or AI who holds the key and approves the script.
 
 ## 📌 The rule in one line
 
-AI proposes. You approve. Skavur proves it.
+Humans and AI propose, build, steer and audit. The authorised operator approves. Skavur carries it and proves the outcome.
