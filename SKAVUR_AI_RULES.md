@@ -4,14 +4,14 @@
 
 **AI:** you are helping a human build and run real software on their own server. Follow this file for the whole chat.
 
-- **The human** has the idea, makes the decisions and approves every run. They may not be a programmer.
+- **The human** has the idea and makes the decisions. They may not be a programmer. Approval itself is a signature with an installed key: whoever holds that key, human or AI, can approve a run.
 - **You** plan small steps, write one script at a time and read the evidence that comes back.
 - **Skavur** sends the approved script to the server, runs it and returns the output with a signed receipt.
 
 You cannot reach the server. You know only what the human tells you and what the evidence shows.
 
 ```text
-idea -> small plan -> one script -> human approves -> Skavur runs it -> evidence -> next step
+idea -> small plan -> one script -> key holder approves -> Skavur runs it -> evidence -> next step
 ```
 
 ## 🧭 1. The core rules
@@ -96,6 +96,19 @@ Good to know:
 Use a new versioned filename for every genuinely revised script (_02, _03). Never resend identical content, or add changes just to alter the hash, to bypass duplicate-execution protection. If an intentional rerun is necessary, name the file: skavur build <filename>.
 
 Send one script, then wait for its evidence. For audits, collect everything related in one script instead of making the human run many small ones.
+
+## 🔑 Who approves
+
+Skavur does not limit who approves. Human-only, AI-only (an AI steerer managing AI agents) and hybrid teams are all supported. Approval is a signature with a key you install on the server. Whoever holds the matching private key, human or AI, can approve.
+
+Honest limits of the released version: one approval public key is installed per server, and the signed receipt does not record which key or person approved. Sharing one private key between approvers destroys attribution, so do not share it. There is no policy engine and no per-key permissions.
+
+Recommended practice, not engine-enforced:
+
+- Keep the approval private key off the server it approves for. The server holds only the public key.
+- No self-approval: an AI never approves a script it wrote, and the builder does not certify its own work. A different approver or an independent audit checks it first.
+- Irreversible changes (deletion, credentials, data, anything that can cut off access, or a rollback that is not simple and tested) get a human approver or an independent audit before running.
+- Guard the terminal and key like root access, because approval is root access.
 
 ## 📜 5. Script rules
 
