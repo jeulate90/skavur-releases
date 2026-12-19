@@ -140,6 +140,8 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 **Exit codes**
 
 - `grep` returns 1 for no match. That is a result, not a failure. Return 2 or more means the check failed: mark it incomplete.
+- `grep -c` prints `0` and returns 1 when nothing matches. Accept return 1 only when the output is `0`; return 2 or more is incomplete.
+- `timeout` returns 124 when it stops a command. That is incomplete, never "no match".
 - Never use `find ... | xargs grep`. `xargs` returns 123 when any `grep` finds nothing. Use `find -exec grep -lF pattern {} +` and handle its exit code explicitly.
 - Never pipe into `head` under `pipefail`. A closed pipe can return 141 and fail a correct script. Limit output by counting lines in the script.
 - Never run `find` over several paths that may not exist. Test each directory with `[ -d ]` first and print a FACT line for each.
