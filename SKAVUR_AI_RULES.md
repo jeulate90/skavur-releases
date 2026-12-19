@@ -427,6 +427,7 @@ decisions: <choices the human made, and why>
 do not touch: <things to leave alone>
 next step: <one action>
 undo: <backup or rollback path of the last change>
+changes: <one line per closed task: date - what changed - proof receipt - rollback path>
 ```
 
 Update the card itself, not only its notes. Every update changes the header lines first: updated, proven, last result, next step and undo. Never only append notes at the bottom: a fresh AI reads the top first and will act on whatever it says. If the top and the bottom disagree, the card is wrong. Fix it before handing it over.
@@ -523,6 +524,19 @@ If you have tools to run code, test the script before sending it. If you have no
 - Circuit breaker after three HOLDs: stop patching, list every fact, then simplify or split.
 - Rotate chats, not just AIs. Name every base by fingerprint. Fewer AIs per task: one builder and one or two auditors. Mind data shared with each provider.
 
+## Moving fast without losing track
+- A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
+- Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
+- Match the check to the risk:
+  - Read-only: run first, fix from the receipt. The receipt is the test.
+  - Reversible change with a written rollback, nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
+  - Irreversible (deleting, credentials, data, permissions without a rollback): audit before running.
+- The success line is printed only when every check behind it passed. A failed or skipped step, or an error the script swallowed, must end in "incomplete", never in success.
+- Every script has an overall time limit and reports "incomplete" when it runs out. A script never hangs.
+- Test at realistic scale. A scan tested on five files can hang on five thousand. Scan only the folders the question needs.
+- Pass large data through pipes or files, never as command arguments or environment variables: they have size limits and fail silently.
+- Receipts are permanent. Never print a secret value, a full config line or a full container inspect; print names, paths, permissions and counts. Mask before printing, and test the masking with planted fake secrets.
+
 If it failed: first list every fact in output and evidence. Only then decide fix, probe or new script.
 
 Checklist additions:
@@ -530,3 +544,7 @@ Checklist additions:
 [ ] Assumptions listed at the top, each with how it was checked
 [ ] Any "not checked" assumption has a probe planned or done
 [ ] Audit verdict quotes the file's sha256
+[ ] Build prints FACT lines before and after the change, and a CARD: line
+[ ] Overall time limit; failure or timeout ends in "incomplete", never success
+[ ] Tested at realistic scale; large data via pipes, not arguments
+[ ] Card line written when the task closes
