@@ -1,7 +1,5 @@
 # 🐦‍⬛ Skavur
 
-Copy-paste prompts for working with an AI: [PROMPTS.md](PROMPTS.md).
-
 <p align="center"><img src="assets/skavur-raven-logo.jpg" width="520" alt="Skavur raven logo. Engineering with AI."></p>
 
 **Human vision. Artificial intelligence. Proven results.**
@@ -55,6 +53,8 @@ The installer checks the download against its published SHA-256 hash before it i
 Follow [`INSTALL.md`](INSTALL.md) step by step. You do it once, and it ends with a first script that only reads and changes nothing.
 
 ## 🤖 Build with your AI
+
+Copy-paste prompts for working with an AI: [PROMPTS.md](PROMPTS.md).
 
 Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat, then say what you want to build. Download each script it makes and run the command it gives you:
 

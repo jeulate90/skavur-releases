@@ -1,4 +1,4 @@
-# Skavur examples
+# 📚 Skavur examples
 
 - `rootread_home_access_check.sh` — who would lose access if a home folder becomes 750
 - `rootread_stale_secret_copies.sh` — finds stale .env copies, checks nothing uses them, compares with live (counts only)

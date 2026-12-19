@@ -511,20 +511,20 @@ A script changes one thing once. A project lives in a Git repository, and the re
 ```
 
 If you have tools to run code, test the script before sending it. If you have not tested it, say so.
-## New teammate induction
+## 👋 New teammate induction
 - Before a new AI builds anything on a server, its first script is a read-only overview: system, services, listening ports, containers, web server, firewall.
 - Use a rootread_ script in the build lane. An audit-lane script cannot see ports, the firewall or containers.
 - It prints names, states and counts only. Never secrets, environment variable values, keys, tokens, full config lines or addresses.
 - An auditor checks it before it runs. Its receipt is the new teammate's starting map. Only after that may the new teammate build changes.
 
-## Audit verdicts
+## ⚖️ Audit verdicts
 - HOLD: a demonstrated blocking defect, with proof. A guess is never a HOLD.
 - VERIFY: missing evidence. Name exactly what must be checked and how.
 - PASS: requirements met within tested scope. Say what was tested and what was not.
 - A PASS quotes the file's sha256. A PASS on a different hash, or on your own work, is not a PASS.
 - Verdicts are for audits. Status words are for state of a layer. Do not mix them.
 
-## Assumptions, probes and real tests
+## 🔍 Assumptions, probes and real tests
 - Every change script lists assumptions at the top, each with how checked: real server receipt, same software/version, documentation, or not checked.
 - Auditor reads this first. Not checked means probe before build.
 - Probe before build for unfamiliar software. Probe changes nothing and gets audited.
@@ -538,7 +538,7 @@ If you have tools to run code, test the script before sending it. If you have no
 - Circuit breaker after three HOLDs: stop patching, list every fact, then simplify or split.
 - Rotate chats, not just AIs. Name every base by fingerprint. Fewer AIs per task: one builder and one or two auditors. Mind data shared with each provider.
 
-## Moving fast without losing track
+## 🏃 Moving fast without losing track
 - A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
 - Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
 - Match the check to the risk:
