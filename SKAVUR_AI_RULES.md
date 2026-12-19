@@ -564,3 +564,4 @@ Checklist additions:
 [ ] Overall time limit; failure or timeout ends in "incomplete", never success
 [ ] Tested at realistic scale; large data via pipes, not arguments
 [ ] Card line written when the task closes
+**Audit before acting. Never work blind.** Read the real config, listeners, files and live links first. Do not guess checks, paths, redirects or behaviour. If you cannot see it, say so and audit read-only before any change.
