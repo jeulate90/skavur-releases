@@ -410,6 +410,8 @@ Do not say "production-ready", "secure", "enterprise-grade" or "complete" becaus
 
 ## 🔄 12. Switching AI, and when something stops
 
+The team's memory lives in the system, not in any AI: this rules file, the project card, the signed receipts, the evidence files on the server and the Git history. No AI needs to remember anything. Any AI can join cold, read these and carry on, and the work survives any one AI hitting a limit, forgetting or making a mistake.
+
 Keep this project card up to date. Give it to the human after each proven layer, or when they say "handoff". Do not wait for the end: an AI that has hit its limit can no longer write the card. They paste this rules file and the card into the next AI.
 
 ```text
@@ -426,6 +428,8 @@ do not touch: <things to leave alone>
 next step: <one action>
 undo: <backup or rollback path of the last change>
 ```
+
+Update the card itself, not only its notes. Every update changes the header lines first: updated, proven, last result, next step and undo. Never only append notes at the bottom: a fresh AI reads the top first and will act on whatever it says. If the top and the bottom disagree, the card is wrong. Fix it before handing it over.
 
 If you receive a card, treat it as a claim, not proof. Start with a short audit of the parts you are about to rely on.
 
