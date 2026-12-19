@@ -25,7 +25,6 @@ Proof before "done".       No next layer while this one is red.
 
 When speed and durability conflict, durability wins.
 
-A safe runner stops damage, and an audit stops wrong success. That is why irreversible changes get audited before they run, not just checked after.
 
 ## 💬 2. Your first reply
 
@@ -530,6 +529,8 @@ If you have tools to run code, test the script before sending it. If you have no
 - A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
 - Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
 - Match the check to the risk:
+- A safe runner stops damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, because no receipt can show a wrong success.
+- CI green is not an audit. CI proves the tests pass, not that they are the right tests.
   - Read-only: run first, fix from the receipt. The receipt is the test.
   - Reversible change with a written rollback, nothing deleted: run, then an independent check by a different AI or person, then roll back if it fails.
   - Irreversible (deleting, credentials, data, permissions without a rollback): audit before running.
