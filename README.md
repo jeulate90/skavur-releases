@@ -66,7 +66,7 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur preview build` | Shows you the script, runs nothing |
 | `skavur doctor` | Checks client and server health and versions |
 | `skavur history` | Shows recent runs |
-| `skavur pair` | Pairs this computer with your server |
+| `skavur pair <user@host.ts.net> --serve` | Pairs this computer with your server |
 | `skavur version` | Shows the Skavur version |
 
 Run `skavur build` (or `skavur audit` / `skavur emergency`). Skavur runs the last downloaded file. The command is your approval.
