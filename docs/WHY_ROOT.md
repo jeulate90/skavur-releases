@@ -58,6 +58,8 @@ Skavur separates five responsibilities: the AI builder proposes, an independent 
 
 Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet, and undo is not guaranteed.
 
+Skavur is a powerful tool and must be used with care. It gives you a clean, deliberate way to run scripts as root with evidence — and that power is exactly why the responsibility stays with the person or AI who holds the key and approves the script.
+
 ## 📌 The rule in one line
 
 AI proposes. You approve. Skavur proves it.

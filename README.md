@@ -122,3 +122,5 @@ There is a fundamental distinction between a Skavur defect and a user-script def
 Skavur is the transport layer and the seatbelt. Use it at your own risk. It is a narrow primitive: nothing changes on the machine unless an approved script runs, and every run leaves a signed receipt. What people build on that guarantee — agency delivery with cryptographic hand-over, exploit-response playbooks, audit packs, compliance evidence, education, controlled AI loops — will keep expanding; the tool itself stays narrow and honest.
 
 Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet (one approval public key per server), and undo is not guaranteed. A bad script can still do damage if you approve it; that residual risk belongs to the script owner and cannot be engineered away completely.
+
+Skavur is a powerful tool and must be used with care. It gives you a clean, deliberate way to run scripts as root with evidence — and that power is exactly why the responsibility stays with the person or AI who holds the key and approves the script.
