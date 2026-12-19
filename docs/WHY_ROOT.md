@@ -54,6 +54,8 @@ Skavur separates five responsibilities: the AI builder proposes, an independent 
 
 **Skavur verifies execution, not correctness. The script is yours. The decision is yours. Skavur is responsible for enforcing its documented execution guarantees.** An approved script's intended behaviour is the user's responsibility. Skavur is the transport layer and the seatbelt — use it at your own risk.
 
+**Shared responsibility, same idea as cloud providers.** Skavur's side: provide a controlled transport, an approval gate, hash binding, and signed receipts; make the execution path deliberate and leave evidence. User's side: protect their infrastructure, safeguard the approval key, review what they approve, keep backups, and own the consequences of the scripts they run. The customer remains responsible for their scripts and their environment; Skavur does not take that responsibility away, just as cloud providers do not take responsibility for what you run inside your instances or how you manage your keys and access.
+
 Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet, and undo is not guaranteed.
 
 ## 📌 The rule in one line

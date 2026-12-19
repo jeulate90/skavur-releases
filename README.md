@@ -117,6 +117,8 @@ There is a fundamental distinction between a Skavur defect and a user-script def
 
 **Skavur verifies execution, not correctness. The script is yours. The decision is yours. Skavur is responsible for enforcing its documented execution guarantees.**
 
+**Shared responsibility, same idea as cloud providers.** Skavur's side: provide a controlled transport, an approval gate, hash binding, and signed receipts; make the execution path deliberate and leave evidence. User's side: protect their infrastructure, safeguard the approval key, review what they approve, keep backups, and own the consequences of the scripts they run. The customer remains responsible for their scripts and their environment; Skavur does not take that responsibility away, just as cloud providers do not take responsibility for what you run inside your instances or how you manage your keys and access.
+
 Skavur is the transport layer and the seatbelt. Use it at your own risk. It is a narrow primitive: nothing changes on the machine unless an approved script runs, and every run leaves a signed receipt. What people build on that guarantee — agency delivery with cryptographic hand-over, exploit-response playbooks, audit packs, compliance evidence, education, controlled AI loops — will keep expanding; the tool itself stays narrow and honest.
 
 Honest limits today: the receipt does not record who approved (approver fingerprint is planned), there is no policy engine or per-key permissions yet (one approval public key per server), and undo is not guaranteed. A bad script can still do damage if you approve it; that residual risk belongs to the script owner and cannot be engineered away completely.
