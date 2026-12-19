@@ -1,5 +1,7 @@
 # 🐦‍⬛ Skavur
 
+Copy-paste prompts for working with an AI: [PROMPTS.md](PROMPTS.md).
+
 <p align="center"><img src="assets/skavur-raven-logo.jpg" width="520" alt="Skavur raven logo. Engineering with AI."></p>
 
 **Human vision. Artificial intelligence. Proven results.**
