@@ -15,7 +15,7 @@ You keep the idea and the decisions. Humans and AI can propose, build, steer and
 1. **Ask.** Give your AI the Skavur rules file and say what you want to build.
 2. **Download.** The AI makes one small script.
 3. **Approve.** The authorised operator runs one short command in an interactive operator session. That is the approval.
-4. **Prove.** Skavur transports the approved script to your server and returns the output with a signed receipt recording the outcome, not the approver's identity.
+4. **Prove.** Skavur transports the approved script to your server and returns the output and, for a completed run, a signed receipt recording the outcome, not the approver's identity; an interrupted run may leave the outcome unknown.
 5. **Continue.** Paste the result back to your AI and take the next step.
 
 Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
@@ -119,7 +119,7 @@ Skavur's responsibility is to authenticate the approval, preserve script integri
 
 **Shared responsibility, same idea as cloud providers.** Skavur's side: provide a controlled transport, an approval gate, hash binding, and signed receipts; make the execution path deliberate and leave evidence. User's side: protect their infrastructure, safeguard the approval key, review what they approve, keep backups, and own the consequences of the scripts they run. The customer remains responsible for their scripts and their environment; Skavur does not take that responsibility away, just as cloud providers do not take responsibility for what you run inside your instances or how you manage your keys and access.
 
-Skavur is the transport layer, the seatbelt and the evidence. It does not think and it does not run scripts on its own: only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk. It is a narrow primitive: nothing changes on the machine unless the authorised operator pushes and approves a script, and every run leaves a signed receipt recording the outcome, not the approver's identity. What people build on that — agency delivery with cryptographic hand-over, exploit-response playbooks, audit packs, evidence packs, education, controlled AI loops — will keep expanding; the tool itself stays narrow and honest. Skavur does not guarantee a script's correctness, safety or compliance.
+Skavur is the transport layer, the seatbelt and the evidence. It does not think and it does not run scripts on its own: only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk. It is a narrow primitive: nothing changes on the machine unless the authorised operator pushes and approves a script, and a completed run leaves a signed receipt recording the outcome, not the approver's identity; an interrupted run may leave the outcome unknown. What people build on that — agency delivery with cryptographic hand-over, exploit-response playbooks, audit packs, evidence packs, education, controlled AI loops — will keep expanding; the tool itself stays narrow and honest. Skavur does not guarantee a script's correctness, safety or compliance.
 
 Honest limits today: one approval public key per server, no policy engine or per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. A bad script can still do damage if the operator approves it; that residual risk belongs to the script owner and cannot be engineered away completely.
 

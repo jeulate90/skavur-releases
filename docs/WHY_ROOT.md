@@ -38,11 +38,11 @@ Security comes from architecture:
 - Audit sandboxing as `nobody` with no network.
 - Time, memory and CPU limits on jobs, with containment checked where the server allows it.
 
-Honest limit: approval proves the authorised operator invoked that exact script from an interactive operator session with the matching private approval key. It does not prove who that operator was, or that anyone else reviewed it, and it cannot make a bad script safe. Read the preview. That is why it exists.
+Honest limit: the approval signature proves possession of the matching private approval key and binds that exact script, mode, server identity and expiry. The interactive-terminal check is client-side, so the signature itself does not prove the approval came from an interactive session, who the operator was, or that anyone else reviewed it, and it cannot make a bad script safe. Read the preview. That is why it exists.
 
 ## 🧾 Root, with receipts
 
-Every run streams live output and ends with a runner-signed receipt. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
+Runs stream live output, and a completed run ends with a runner-signed receipt. If a run is interrupted, there may be no final receipt and the outcome is unknown — never assume success. A script printing `RESULT OK` proves nothing by itself. Only a verified receipt proves what ran, on which server, with which bytes, and how it ended.
 
 Skavur itself never reboots your server, and its rules forbid scripts from doing it. Honest limit: a build runs as root, so a script that ignores the rule could still reboot. The preview is where you catch it; a warning in the lane check is planned.
 
