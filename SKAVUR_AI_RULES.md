@@ -515,6 +515,13 @@ If you have tools to run code, test the script before sending it. If you have no
 - Probe before build for unfamiliar software. Probe changes nothing and gets audited.
 - Test with real program/version whenever installable. Fake only what cannot be installed, and say so.
 - A test that cannot fail in the way reality fails is not proof.
+- Recon before every probe: first script for a new topic is tiny, prints only what is there, and every assumption in the real script cites a receipt. An expected path with no receipt is a HOLD.
+- One question per script, about 150 lines at most. Split larger scripts.
+- Test fixtures come only from real receipts. An invented format is a HOLD.
+- Patch, do not rebuild. Number fixes; builder returns a diff with every fix pointing to its line. Auditor checks diff first.
+- Same builder stays for the whole series. Rotate between scripts, not versions.
+- Circuit breaker after three HOLDs: stop patching, list every fact, then simplify or split.
+- Rotate chats, not just AIs. Name every base by fingerprint. Fewer AIs per task: one builder and one or two auditors. Mind data shared with each provider.
 
 If it failed: first list every fact in output and evidence. Only then decide fix, probe or new script.
 
