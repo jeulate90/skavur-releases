@@ -137,6 +137,15 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 - With the standard setup (`skavur init --apply`), the service is limited to 512 MB of memory and half a CPU core, and it cannot change kernel settings or create setuid files. If a job needs more time or memory, tell the human, start it as a named systemd service they can see and stop, and check it with the next script.
 - Audit scripts must not write files anywhere, not even temporary ones. They arrive through standard input. Add `</dev/null` to commands that might read input, and avoid here-documents and here-strings, which may need to write a temporary file.
 
+**Exit codes**
+
+- `grep` returns 1 for no match. That is a result, not a failure. Return 2 or more means the check failed: mark it incomplete.
+- Never use `find ... | xargs grep`. `xargs` returns 123 when any `grep` finds nothing. Use `find -exec grep -lF pattern {} +` and handle its exit code explicitly.
+- Never pipe into `head` under `pipefail`. A closed pipe can return 141 and fail a correct script. Limit output by counting lines in the script.
+- Never run `find` over several paths that may not exist. Test each directory with `[ -d ]` first and print a FACT line for each.
+- Every command that can return 1 in normal use (`grep`, `diff`, `stat`, `ls`) gets its exit code checked by name. No bare `|| true` on a check.
+- A failed inspection prints UNKNOWN, marks the run incomplete, and never prints "none found".
+
 ## 📋 6. Report findings the same way every time
 
 ```text
