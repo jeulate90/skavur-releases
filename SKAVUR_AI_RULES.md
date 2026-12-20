@@ -261,6 +261,7 @@ set -Eeuo pipefail
 
 TASK="replace-with-short-name"        # letters, digits and - only
 SCOPE="replace with exactly what this proves"
+PROOF="replace with exactly how this was proven"
 TARGETS=()                            # every file this changes or creates, full paths
 
 case "$TASK" in
@@ -268,6 +269,7 @@ case "$TASK" in
   *[!A-Za-z0-9-]*) echo "SCRIPT FAILED - TASK may contain letters, digits and - only"; exit 1 ;;
 esac
 case "$SCOPE" in "replace with exactly what this proves"|"") echo "SCRIPT FAILED - set SCOPE first"; exit 1;; esac
+case "$PROOF" in "replace with exactly how this was proven"|"") echo "SCRIPT FAILED - set PROOF first"; exit 1;; esac
 if [ "${#TARGETS[@]}" -eq 0 ]; then echo "SCRIPT FAILED - list every file this changes in TARGETS"; exit 1; fi
 
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -374,7 +376,7 @@ fail "template not filled in: VALIDATION"
 
 phase "FINAL"
 say "FACT after: $SCOPE"
-say "CARD: $SCOPE | rollback: bash $ROLLBACK"
+say "CARD: $SCOPE | proof: $PROOF | rollback: bash $ROLLBACK"
 facts
 say "SCRIPT RAN CORRECTLY - $SCOPE"
 ```
@@ -566,7 +568,7 @@ If you have tools to run code, test the script before sending it. If you have no
 
 ## 🏃 Moving fast without losing track
 - A task is closed only when its card line is written: what changed, the proof receipt, the rollback path. Whoever ran the final check writes it, in the same step. Receipts remember everything, but nobody reads all of them; the card is how the team stays in sync.
-- Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | rollback: <path>`. A build that prints only "done" proves nothing about what it did.
+- Every build prints FACT lines before and after each change, and one line `CARD: <what changed> | proof: <proof> | rollback: <path>`. A task closes only when the card names change, proof and rollback. From 1.8, declare `# project: <name>` and `# card: <change> | proof: <proof> | rollback: <path>` in the script header (first 10 lines) or print the CARD line as the build runs; Skavur records it in the ledger and `skavur history --card [--project <name>]` shows it. A build that prints only "done" proves nothing about what it did.
 - Match the check to the risk:
 - A safe runner limits damage; an audit stops wrong success. Some failures look like success: a round trip that passes but locks out the real credential, a check that tests the wrong thing. Irreversible changes are audited before they run, A verified receipt proves recorded execution evidence, not the correctness of the script's assertions.
 - CI green is not an audit. CI proves the tests pass, not that they are the right tests.

@@ -186,7 +186,7 @@ Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/ma
 | `skavur emergency` | Repair something broken, as root |
 | `skavur preview build` | Optional: read the script, run nothing |
 | `skavur doctor` | Check the connection |
-| `skavur history` | Show your last 20 runs |
+| `skavur history` | Show your last 20 runs (from 1.8: `--card` carded runs only, `--project <name>` filters) |
 
 For a project bigger than one script, keep it in a Git repository. To connect your AI to it safely, see Academy lesson 15, part 2.
 
