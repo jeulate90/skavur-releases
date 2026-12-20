@@ -187,6 +187,7 @@ Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/ma
 | `skavur preview build` | Optional: read the script, run nothing |
 | `skavur doctor` | Check the connection |
 | `skavur history` | Show your last 20 runs (from 1.8: `--card` carded runs only, `--project <name>` filters) |
+| `skavur license` | Licence status (from 1.8). Free: 1 operator, 2 registered servers, every feature. Team: `skavur license install <file>` for unlimited servers, verified offline. `skavur license release <server-id>` frees a slot. Licensing never blocks work on a registered server, receipts, or recovery |
 
 For a project bigger than one script, keep it in a Git repository. To connect your AI to it safely, see Academy lesson 15, part 2.
 

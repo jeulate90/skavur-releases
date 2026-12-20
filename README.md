@@ -66,6 +66,7 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur preview build` | Shows you the script, runs nothing |
 | `skavur doctor` | Checks client and server health and versions |
 | `skavur history` | Shows recent runs (from 1.8: `--card`, `--project <name>` filters) |
+| `skavur license` | Licence status (from 1.8; `install <file>`, `release <server-id>`) |
 | `skavur pair <user@host.ts.net> --serve` | Pairs this computer with your server |
 | `skavur version` | Shows the Skavur version |
 
@@ -93,6 +94,8 @@ sha256sum skavur-linux-amd64
 ```
 
 ## 📜 Licence
+
+From 1.8: Free covers 1 operator and 2 registered servers with every feature, forever, no licence file needed. Team (€149/operator/year) covers multiple operators with unlimited registered servers, via a signed offline licence file bound to each operator's approval key (`skavur license install <file>`); verification is offline, there is no licence server and no phone-home. Enforcement happens only when registering a new server at pair time: licensing never blocks audit/build/emergency on a registered server, receipt verification, or recovery re-pairing. If a Team licence lapses, binaries built on/before its updates-until date keep Team limits forever; newer binaries fall back to Free limits and registered servers keep working. `skavur license release <server-id>` frees a slot, recorded in the ledger. One approval public key per server today: Team is a multi-operator entitlement, not simultaneous approvers on one server.
 
 Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide. The licence notice is a placeholder pending final proprietary terms and has not been lawyer-reviewed.
 
