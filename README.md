@@ -67,10 +67,15 @@ Give [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md) to any AI at the start of a chat
 | `skavur doctor` | Checks client and server health and versions |
 | `skavur history` | Shows recent runs (from 1.8: `--card`, `--project <name>` filters) |
 | `skavur license` | Licence status (from 1.8; `install <file>`, `release <server-id>`) |
+| `skavur update check` | From 1.8: report signed update availability, change nothing |
+| `skavur update install` | From 1.8: operator-initiated manual update |
+| `skavur update rollback` | From 1.8: restore the preserved previous binary |
 | `skavur pair <user@host.ts.net> --serve` | Pairs this computer with your server |
 | `skavur version` | Shows the Skavur version |
 
 Run `skavur build` (or `skavur audit` / `skavur emergency`). Skavur takes the last downloaded file. The command, in an interactive operator session with the matching private approval key, is the authorised operator's approval.
+
+From 1.8, updating is manual and operator-initiated only — Skavur never updates itself unattended, during an active job, or with a reboot. `skavur update check` detects and reports a newer signed release and changes nothing (nothing checks in the background). `skavur update install`, run by the operator in an interactive terminal, verifies the offline-signed release manifest, the asset hash and version compatibility before replacing the binary; unsigned, corrupt, incompatible or downgrade releases are refused with the current binary untouched. The previous binary is preserved beside the new one (`skavur.bak`) with its SHA-256 recorded beside it (`skavur.bak.sha256`), the installed binary is health-checked, and a failed health check restores the previous version. `skavur update rollback` restores the preserved previous binary on the operator's command only when its bytes still match the recorded digest; a tampered or unrecorded preserved binary is refused. Keys, pairing and identity are untouched. Update both paired ends to the same version, restart the server service yourself when ready, then run `skavur doctor`.
 
 ## 👀 Good to know
 
