@@ -60,7 +60,7 @@ Skavur separates five responsibilities: a builder — person or AI — proposes,
 
 Depth is a property of the script, not the engine. A shallow probe and a sophisticated audit can run through the same binary; the receipt is only as deep as the checks the script performed. That is deliberate: capabilities expand by writing better scripts, without expanding the engine.
 
-For an honest evidence chain — for auditors, clients or your future self — keep three things together: the raw script bytes that ran, the signed receipt, and a short note of which model and prompt interpreted the output, or that a person did. If an AI over-reads a shallow probe, that chain shows where the claim outran the checks, instead of letting a green receipt cover it.
+For an honest evidence chain — for auditors, clients or your future self — keep the complete set together: the raw script bytes that ran, the signed receipt, the complete evidence transcript/output, the resulting interpretation, and a short note of which model and prompt produced that interpretation, or that a person did. The receipt alone cannot independently verify its `evidence_hash` without the complete transcript. If an AI over-reads a shallow probe, that chain shows where the claim outran the checks, instead of letting a green receipt cover it.
 
 Honest limits today: one approval public key per server, no policy engine or per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. A bad script can still do damage if the operator approves it; that residual risk belongs to the script owner and cannot be engineered away completely.
 
