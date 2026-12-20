@@ -4,7 +4,7 @@ Build it together. You decide, AI writes, your server proves it.
 
 A free path of 31 lessons from zero computer knowledge to your first Skavur project, in plain English.
 
-**Week one project:** your own company landing page, live on the internet for free. [Jump to the website project](#-module-7--your-company-online) if you want to try it first. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
+**Week one project:** your own company landing page, live on the internet for free. [Jump to the website project](#-module-7--your-company-online) if you want to try it first. Each lesson has a short goal, something to watch or read, an exercise and a test. Most videos are made by other teachers and are free to watch. Module 6, the Skavur project module, is written steps for now, with support videos from earlier lessons where they help; Skavur's own videos for it are coming soon. Skip any lesson whose test you can already pass.
 
 Practise on a spare computer or a virtual machine you can throw away, never on a machine that holds the only copy of important files.
 
@@ -126,6 +126,7 @@ Practise on a spare computer or a virtual machine you can throw away, never on a
 - **Complete when:** you can show two commits and explain working folder, staging area and repository.
 
 **Part 2: Connect your AI to GitHub, safely**
+- **Video:** rewatch the pull-request parts of [Git & GitHub Crash Course for Beginners — freeCodeCamp](https://www.youtube.com/watch?v=mAFoROnOfHs).
 - **Objective:** let your AI read and propose changes in your repository without giving it more power than its role needs.
 - **Rules:**
   - Give access to selected repositories only, never all of them.
@@ -147,53 +148,53 @@ Practise on a spare computer or a virtual machine you can throw away, never on a
 
 ### 💬 17. Prompting an AI clearly
 - **Objective:** give persona, task, context and format; iterate instead of accepting the first answer.
-- **Video:** use any beginner prompting guide from your AI provider, or skip the video and do the exercise.
-- **Written reference:** the prompting guide for whichever AI you use.
+- **Video:** [Prompt Engineering Guide: From Beginner to Expert — Hostinger Academy](https://www.youtube.com/watch?v=riO3e-FBieA) — watch the task, context, persona and format parts; skip the product promotion near the end.
+- **Written reference:** the prompting guide for whichever AI you use, checked against the exercise rules below.
 - **Exercise:** ask an AI for a read-only server check script. Require: purpose, exact files/commands, expected output, failure behaviour, no secrets, no changes.
 - **Complete when:** the request names the goal, limits, output format and how success will be proven.
 
 ### 🔍 18. Review an AI-written script
 - **Objective:** read before running: lane, target paths, downloads, deletions, network calls, privileges and rollback.
-- **Video:** watch the parts on variables, conditions and exit codes again in the video from lesson 9.
+- **Video:** [Bash Scripting Tutorial for Beginners — freeCodeCamp](https://www.youtube.com/watch?v=tK9Oc6AEnR4) — rewatch the parts on variables, conditions and exit codes from lesson 9.
 - **Written reference:** [What Are Scripts and How Do They Work? — freeCodeCamp](https://www.freecodecamp.org/news/what-are-scripts-and-how-do-they-work)
 - **Exercise:** mark every line in a practice script as read-only, writes a file, deletes, uses network, or needs root.
 - **Complete when:** you can reject a script whose purpose, target or undo path is unclear.
 
 ## 🐦‍⬛ Module 6 — First Skavur project
 
-Skavur's own videos for this module are on the way. You can do every lesson today from the written steps.
+Skavur's own videos for this module are on the way. Until they land, every lesson below is a written exercise, with a support video from an earlier lesson where one genuinely helps. No placeholder links.
 
 ### 📥 19. Install Skavur and verify the download
 - **Objective:** install the client from the public release channel and prove the version.
-- **Video:** coming soon. Lesson 6 shows how checksums work.
+- **Video:** Skavur's own video is coming soon — written exercise for now. Support video: [How to Verify ANY Download with SHA-256 — Curtis Computing](https://www.youtube.com/watch?v=Gs1BuumDiLw) from lesson 6.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), steps 1 and 2.
 - **Exercise:** install on your client using the inspect-first steps in `INSTALL.md` (the pipe-to-shell commands are a convenience path and the installer script itself is unverified), run `skavur version`, and record the version shown.
 - **Complete when:** the command runs from a fresh terminal and the version matches the release you intended.
 
 ### 🩺 20. Pair client and server, run doctor
 - **Objective:** connect the client to your Linux server over Tailscale/SSH and prove both ends agree.
-- **Video:** coming soon. Lessons 13 and 14 cover Tailscale and SSH.
+- **Video:** Skavur's own video is coming soon — written exercise for now. Support videos: [How to get started with Tailscale in under 10 minutes — Tailscale](https://www.youtube.com/watch?v=sPdvyR7bLqI) and [SSH for Beginners — Learn Linux TV](https://www.youtube.com/watch?v=YS5Zh7KExvE) from lessons 13 and 14.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), steps 3 to 6.
 - **Exercise:** follow those steps, compare the server's fingerprint when asked, then run `skavur doctor`.
 - **Complete when:** you see `DOCTOR OK`. If not, use the table "If something goes wrong" in the guide before you go on.
 
 ### 🧾 21. First audit and signed receipt
 - **Objective:** run a harmless read-only audit and understand what a signed receipt does and does not prove. In this lesson you are the authorised operator.
-- **Video:** coming soon.
+- **Video:** Skavur's own video is coming soon — written exercise for now; there is no honest substitute video for a Skavur receipt yet.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), step 7.
 - **Exercise:** download [`first-audit.sh`](first-audit.sh). Preview is optional and never required; for this first lesson, reading it first is a good learning step: `skavur preview audit first-audit.sh`, then run `skavur audit first-audit.sh`. A bare filename is found in your current folder first, then Downloads, so this works from any folder; Skavur prints the full path it picked.
 - **Complete when:** you see `RESULT OK (receipt verified)` and `skavur history` lists the run. An OK without a verified receipt does not count.
 
 ### 🚀 22. First build project with AI
 - **Objective:** complete one small, reversible build: AI writes the script, you approve it, your server proves it.
-- **Video:** coming soon. Lessons 17 and 18 cover prompting and reviewing a script.
+- **Video:** Skavur's own video is coming soon — written exercise for now. Support videos: [Prompt Engineering Guide: From Beginner to Expert — Hostinger Academy](https://www.youtube.com/watch?v=riO3e-FBieA) and [Bash Scripting Tutorial for Beginners — freeCodeCamp](https://www.youtube.com/watch?v=tK9Oc6AEnR4) from lessons 17 and 18.
 - **Written reference:** [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md)
 - **Exercise:** give the rules file to any AI and ask for one bounded build that creates a harmless proof file or tiny command, with backup/undo and honest failure. Preview is optional; run it with `skavur build` and keep the result.
 - **Complete when:** the change exists on the server, the receipt verifies, and you can undo the change or restore the prior state.
 
 ### 🧯 23. Keep going when something stops
 - **Objective:** carry on when an AI hits its limit, GitHub is down, the connection drops or a change fails, without skipping a check.
-- **Video:** coming soon.
+- **Video:** Skavur's own video is coming soon — written exercise for now. Support video: [What is Kanban? Kanban Explained Simply for Beginners — PM Techhub](https://www.youtube.com/watch?v=HAWO7WQi7nw) for the one-job-at-a-time board habit.
 - **Written reference:** [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md), section 12, and "If a run was cut off" in [`INSTALL.md`](INSTALL.md).
 - **Remember:**
   - AI limited? Give the rules file and your project card to another AI.
@@ -220,6 +221,7 @@ The first win is free. Everything runs on your own machine. The only paid step i
 
 ### 🌐 24. Landing page on your server
 - **Objective:** serve a simple company page from your practice VM with Apache.
+- **Video:** [How to make an Apache Webserver with SSL — TechHut](https://www.techhut.tv/how-to-apache-webserver-ssl) — watch the Apache install and first-website parts only. Skip its VPS, domain, SSL and firewall-opening parts in this lesson: your page stays local until lesson 25.
 - **Written reference:** give your AI the rules file and ask for one bounded build at a time, with backup and undo.
 - **Starter prompt:** "Using the Skavur rules, help me serve a landing page for `<your-company>` from my Ubuntu VM with Apache. One script per layer, proof after each layer. Preview is optional."
 - **Exercise:** create the page, install the web server, and open the page from your own network.
@@ -227,6 +229,7 @@ The first win is free. Everything runs on your own machine. The only paid step i
 
 ### 🚇 25. Free first win: temporary public address
 - **Objective:** put the page on the internet through a Cloudflare quick tunnel, without opening router ports.
+- **Video:** [Cloudflare Tunnel: Make Localhost Public Without Port Forwarding — community tutorial](https://www.youtube.com/watch?v=etluT8UC-nw) — watch the quick-tunnel part; the permanent-domain part belongs to lesson 26.
 - **Cost:** free. No domain, no account, no card.
 - **Exercise:** start the tunnel, open the temporary address from your phone with Wi-Fi off, and show it to someone.
 - **Complete when:** another device loads your page from the public internet and no home port was opened.
@@ -234,6 +237,7 @@ The first win is free. Everything runs on your own machine. The only paid step i
 
 ### 🏷️ 26. Your own domain, the one paid step
 - **Objective:** buy `<your-domain>` and connect it with a named Cloudflare tunnel.
+- **Video:** [What Is DNS? How Domain Names Find Websites](https://www.youtube.com/watch?v=XQOTB8UQJkg), then the permanent-tunnel part of [Cloudflare Tunnel: Make Localhost Public Without Port Forwarding — community tutorial](https://www.youtube.com/watch?v=etluT8UC-nw).
 - **Cost warning:** this is the only paid step in the Academy path: a small yearly domain fee. Stop here if you do not want to pay it; everything before this lesson was free.
 - **Before you buy:** a named tunnel needs your domain's DNS managed by Cloudflare. If you buy the domain somewhere else, you will move its DNS to Cloudflare.
 - **Exercise:** connect the domain, restart the tunnel, and confirm the page loads at your own address.
@@ -241,27 +245,32 @@ The first win is free. Everything runs on your own machine. The only paid step i
 
 ### 🧱 27. Lock the doors
 - **Objective:** firewall on, admin access over Tailscale only, SSH never open to the internet.
+- **Video:** [UFW Made Easy: Complete Getting Started Guide — Learn Linux TV](https://www.youtube.com/watch?v=F-ubkT1WNFk) — learn the tool, but do not copy any step that opens SSH or Apache to the internet: in this Academy, admin stays on Tailscale and the site goes public only through the tunnel.
 - **Exercise:** audit listening services and firewall state before and after. Firewall or exposure changes happen only on your explicit yes.
 - **Complete when:** the site is public through the tunnel, admin access is private through Tailscale, and nothing extra is exposed.
 
 ### 💾 28. Backup and restore the stack
 - **Objective:** encrypted off-site backup of the site, configuration and data, plus a real restore test.
+- **Video:** [Test your backups before you need them (restic, live)](https://www.youtube.com/watch?v=70MRqlfDrOg) — one encrypted-backup tool shown end to end, including deleting and restoring; the restore test is the point, whichever tool you choose.
 - **Exercise:** back up, encrypt, copy off-site, restore into an isolated VM or folder, and open the restored page.
 - **Complete when:** the restore works. A backup job that ran is not proof.
 
 ### 🤖 29. Add-ons: automation and leads
 - **Objective:** add n8n automations, for example SEO checks or lead finding, one bounded layer at a time.
+- **Video:** [n8n Automation: A Beginner's Step-by-Step Guide](https://www.youtube.com/watch?v=BkwEpV3eGDs) — triggers, nodes and human-in-the-loop approval in plain words.
 - **Exercise:** build one automation that does a harmless dry run first, then the real thing only on your explicit yes.
 - **Complete when:** the automation runs, its result is proven, and it can be stopped cleanly.
 
 ### 🗂️ 30. Add-ons: small CRM and GDPR basics
 - **Objective:** keep customer contacts in a small CRM on your own machine, lawfully.
+- **Video:** [No Business Is Too Small: GDPR Requirements Explained — Lexaero](https://www.youtube.com/watch?v=lFecJaR8Zh0) — general information, not legal advice.
 - **GDPR lesson:** store only what you need, know who can access it, back it up encrypted, and delete a person's data when they ask.
 - **Exercise:** add a test contact, export it, delete it, and prove the deletion.
 - **Complete when:** you can answer what you store, why, who sees it, and how it is deleted.
 
 ### 🧭 31. Lead your AI team the Lean way
 - **Objective:** run builder, checker, auditor and project lead roles with one job at a time.
+- **Video:** [What is Kanban? Kanban Explained Simply for Beginners — PM Techhub](https://www.youtube.com/watch?v=HAWO7WQi7nw) — board, work-in-progress limit and finish-before-starting in a few minutes.
 - **The loop:** pick the outcome, find the smallest testable slice, give one task to one role, review it, run it through Skavur, check the evidence, update the project card.
 - **Rules:** work in progress limit of one; the project card is the board; the builder never certifies their own work; stop the line when findings are open.
 - **Case study:** a real release where independent auditors found defects, a wrong tag was caught before anyone could download it, and nothing shipped until every auditor reported zero open findings on the same commit.
