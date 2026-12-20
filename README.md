@@ -16,7 +16,7 @@ You keep the idea and the decisions. Humans and AI can propose, build, steer and
 2. **Download.** The AI makes one small script.
 3. **Approve.** The authorised operator runs one short command in an interactive operator session. That is the approval.
 4. **Prove.** Skavur transports the approved script to your server and returns the output and, for a completed run, a signed receipt recording the outcome, not the approver's identity; an interrupted run may leave the outcome unknown.
-5. **Continue.** When the run finishes, Skavur tries to copy the result to your clipboard where clipboard access is available. Paste it back to your AI and take the next step. Check it before pasting; if copying fails, copy the printed block yourself.
+5. **Continue.** When a completed remote run finishes, Skavur tries to copy the result to your clipboard where clipboard access is available. Paste it back to your AI and take the next step. Check it before pasting; if copying fails, copy the printed block yourself. Local runs print the result without copying it, so copy that printed block yourself.
 
 Hit the limit on one AI? Take your project card to another and carry on. The rules file explains how.
 
