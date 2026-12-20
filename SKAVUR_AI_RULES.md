@@ -101,7 +101,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it. The receipt records the outcome, not the approver's identity.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it.
 
 Recommended practice, not engine-enforced:
 
@@ -260,6 +260,13 @@ TASK="replace-with-short-name"        # letters, digits and - only
 SCOPE="replace with exactly what this proves"
 TARGETS=()                            # every file this changes or creates, full paths
 
+case "$TASK" in
+  replace-with-short-name|"") echo "SCRIPT FAILED - set TASK first"; exit 1 ;;
+  *[!A-Za-z0-9-]*) echo "SCRIPT FAILED - TASK may contain letters, digits and - only"; exit 1 ;;
+esac
+case "$SCOPE" in "replace with exactly what this proves"|"") echo "SCRIPT FAILED - set SCOPE first"; exit 1;; esac
+if [ "${#TARGETS[@]}" -eq 0 ]; then echo "SCRIPT FAILED - list every file this changes in TARGETS"; exit 1; fi
+
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
 STATE_DIR="/var/lib/skavur-runs/${TASK}/${TS}"
 BACKUP_DIR="${STATE_DIR}/backup"
@@ -271,9 +278,6 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "SCRIPT FAILED - must run through skavur build or emergency"
   exit 1
 fi
-case "$TASK" in replace-with-short-name|"") echo "SCRIPT FAILED - set TASK first"; exit 1;; esac
-case "$SCOPE" in "replace with exactly what this proves"|"") echo "SCRIPT FAILED - set SCOPE first"; exit 1;; esac
-if [ "${#TARGETS[@]}" -eq 0 ]; then echo "SCRIPT FAILED - list every file this changes in TARGETS"; exit 1; fi
 install -d -m 0700 "$STATE_DIR" "$BACKUP_DIR"
 install -m 0600 /dev/null "$EVIDENCE_FILE"
 

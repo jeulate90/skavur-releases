@@ -30,7 +30,7 @@ Skavur does not make you type confirmation words. Friction is not security.
 
 Security comes from architecture:
 
-- Tailnet-style destinations only. Skavur refuses hosts that are not a `.ts.net` name or `100.x` address. That validates the destination's form, not the network route: keep SSH reachable only over your Tailnet and scope your ACLs to `tcp:22`.
+- Tailnet-style destinations only. Skavur refuses hosts that are not a `.ts.net` name or an address in `100.64.0.0/10`. That validates the destination's form, not the network route: keep SSH reachable only over your Tailnet and scope your ACLs to `tcp:22`.
 - Interactive-terminal invocation by the operator.
 - Ed25519 approval signatures bound to script hash, mode, server identity and expiry.
 - Replay protection, so an approved job is not run twice.
@@ -42,7 +42,7 @@ Honest limit: the approval signature proves possession of the matching private a
 
 ## 🧾 Root, with receipts
 
-Runs stream live output, and a completed run ends with a runner-signed receipt. If a run is interrupted, there may be no final receipt and the outcome is unknown — never assume success. A script printing `RESULT OK` proves nothing by itself. A verified receipt attests, within the pinned runner-key trust boundary, to the runner-recorded script hash, mode, server, exit status and evidence. It does not prove the script's claims were true, and it cannot vouch for a server or runner that was already compromised.
+Runs stream live output, and a completed run ends with a runner-signed receipt. If a run is interrupted, there may be no final receipt and the outcome is unknown — never assume success. A script printing `RESULT OK` proves nothing by itself. A verified receipt attests, by authenticating against the pinned runner key, to the runner-recorded script hash, mode, exit status and evidence; server identity is not a signed receipt field. It does not prove the script's claims were true, and it cannot vouch for a server or runner that was already compromised.
 
 Skavur itself never reboots your server, and its rules forbid scripts from doing it. Honest limit: a build runs as root, so a script that ignores the rule could still reboot. An optional preview, or an independent audit, is where you catch it; a warning in the lane check is planned.
 

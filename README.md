@@ -102,7 +102,7 @@ SKAVUR is an authorised-operator execution and evidence layer. Humans and AI can
 
 The script's author and reviewers are responsible for its quality, its validation logic and how well its rollback works. The authorised operator keeps final authority over execution, and responsibility stays with the person or AI who holds the key and approves.
 
-A verified receipt attests, within the pinned runner-key trust boundary, to the runner-recorded script hash, mode, server, exit status and evidence. It does not prove the script's claims were true, who approved it, or anything about a server or runner that was already compromised; an interrupted run may leave no receipt and an unknown outcome.
+A verified receipt attests, by authenticating against the pinned runner key, to the runner-recorded script hash, mode, exit status and evidence; server identity is not a signed receipt field. It does not prove the script's claims were true, who approved it, or anything about a server or runner that was already compromised; an interrupted run may leave no receipt and an unknown outcome.
 
 Verified execution does not mean verified correctness.
 

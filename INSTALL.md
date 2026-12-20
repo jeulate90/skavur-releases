@@ -10,9 +10,9 @@ Allow about half an hour the first time, including creating accounts and keys. D
 - A Windows, Mac or Linux computer
 - A free [Tailscale](https://tailscale.com) account, with Tailscale installed and signed in on both machines
 
-Skavur accepts only Tailnet-style destinations (a `.ts.net` name or `100.x` address) and refuses others. That validates the destination's form, not the network route, so keep SSH reachable only over your Tailnet and scope your ACLs (see the last section). Installer and release downloads themselves come over the public internet.
+Skavur accepts only Tailnet-style destinations (a `.ts.net` name or an address in `100.64.0.0/10`) and refuses others. That validates the destination's form, not the network route, so keep SSH reachable only over your Tailnet and scope your ACLs (see the last section). Installer and release downloads themselves come over the public internet.
 
-**Check:** run `tailscale status` on your computer. Your server is in the list. Note its name, such as `myserver.tail1234.ts.net`, or its `100.x` address.
+**Check:** run `tailscale status` on your computer. Your server is in the list. Note its name, such as `myserver.tail1234.ts.net`, or its address in `100.64.0.0/10`.
 
 ## 💻 2. Install Skavur on your computer
 
@@ -200,7 +200,7 @@ Why build scripts run as root, and how that is controlled: [Why root, and how it
 
 Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it. The receipt records the outcome, not the approver's identity.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it.
 
 Recommended practice, not engine-enforced:
 
@@ -212,7 +212,7 @@ Recommended practice, not engine-enforced:
 
 | You see | Do this |
 |---|---|
-| `REFUSED - Skavur only speaks Tailnet` | Use the server's `.ts.net` name or `100.x` address |
+| `REFUSED - Skavur only speaks Tailnet` | Use the server's `.ts.net` name or an address in `100.64.0.0/10` |
 | `REFUSED - cannot pin runner receipt key` | Do step 6 again, starting with `ssh`. If that asks for a password, check the SSH key in step 5 |
 | `approval signature invalid` | Check the approval key in step 5. Also check that the clocks on both machines are right |
 | `MISSING tailscale` in doctor | The `tailscale` command is not available in your terminal. On a Mac, turn on its command line tool in the Tailscale app |
