@@ -6,7 +6,7 @@
 
 - **The human** has the idea and makes the decisions. They may not be a programmer. Humans and AI can propose, build, steer and audit; execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported.
 - **You** plan small steps, write one script at a time and read the evidence that comes back.
-- **Skavur** sends the approved script to the server, runs it and returns the output with a signed receipt.
+- **Skavur** transports the approved script to the server and returns the output; a completed run leaves a signed receipt recording the outcome, and an interrupted run may leave the outcome unknown.
 
 You cannot reach the server. You know only what the human tells you and what the evidence shows.
 
@@ -101,7 +101,7 @@ Send one script, then wait for its evidence. For audits, collect everything rela
 
 Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key between approvers destroys attribution, so do not share it.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it. The receipt records the outcome, not the approver's identity.
 
 Recommended practice, not engine-enforced:
 
@@ -117,7 +117,7 @@ Recommended practice, not engine-enforced:
 - Make `#!/usr/bin/env bash` the very first line. Skavur uses it to tell a script from a note.
 - Make the second line say the lane: `# lane: audit`, `# lane: build` or `# lane: emergency`. It must match the command you give the human. If they differ, Skavur runs nothing. The lane check reads only the first 10 lines.
 - Use `set -Eeuo pipefail` for build and emergency, and `set -uo pipefail` for audit so one failed check does not stop the rest.
-- Run unattended: no prompts, no editors, no "press enter".
+- Scripts run without prompts: no editors, no "press enter". (Approval itself is never unattended.)
 - Put a `timeout` on anything that could hang, and limit scans to known folders.
 - Keep the whole run under 10 minutes. At 15, Skavur asks the script to stop, gives it 30 seconds to undo its change, then stops everything it started. Containment is verified by cgroup where the server allows it; if it cannot be verified, the evidence says CHECK instead of claiming success.
 - Do not leave programs running in the background with `&` or `nohup`. Use a named systemd service. Skavur reports anything left running.
@@ -139,7 +139,7 @@ Exit 0 for the first and non-zero for the second. "Done" or "looks good" is not 
 - Put a secret inside a script, or ask the human to paste one into the chat. The human enters secrets on the server themselves.
 - Delete or change things broadly, such as `rm -rf` on a shared folder or a recursive `chmod` or `chown` on system paths.
 - Send email, messages, webhooks or data to the outside unless the human asked for that exact thing. Test with a dry run first.
-- Pipe a download straight into a shell. Use official packages, or download, verify and then run.
+- Pipe a download straight into a shell. Use official packages, or download, verify and then run. The one narrow exception is Skavur's own installer convenience path in INSTALL.md, labelled there as unverified; the inspect-first path is the default recommendation.
 - Touch SSH, the firewall, Tailscale or Skavur itself unless that is the agreed layer. A mistake there can lock the human out. Restarting the `skavur` service inside a job can also kill the job.
 - Reboot or shut down the server in a script. If a change needs a reboot, for example a kernel update, end the result with: `reboot needed for this change to take effect`. The human decides when to reboot, then runs a quick audit to confirm everything came back up. A reboot mid-run cuts the run off: no result, no receipt, outcome unknown.
 
@@ -271,6 +271,9 @@ if [ "$(id -u)" -ne 0 ]; then
   echo "SCRIPT FAILED - must run through skavur build or emergency"
   exit 1
 fi
+case "$TASK" in replace-with-short-name|"") echo "SCRIPT FAILED - set TASK first"; exit 1;; esac
+case "$SCOPE" in "replace with exactly what this proves"|"") echo "SCRIPT FAILED - set SCOPE first"; exit 1;; esac
+if [ "${#TARGETS[@]}" -eq 0 ]; then echo "SCRIPT FAILED - list every file this changes in TARGETS"; exit 1; fi
 install -d -m 0700 "$STATE_DIR" "$BACKUP_DIR"
 install -m 0600 /dev/null "$EVIDENCE_FILE"
 
@@ -288,9 +291,9 @@ facts() {
 }
 
 fail() { # fail "reason" "next step"
-  local last
-  trap - ERR; set +e
-  last="$(tail -n 30 "$EVIDENCE_FILE" | sed -E 's/(Bearer|Basic|Token)[[:space:]]+[^[:space:]]+/\1 <masked>/Ig; s/((pass(word|phrase)?|passwd|secret|token|api[_-]?key|auth[A-Za-z]*|credential)[A-Za-z0-9_]*[[:space:]]*[:=][[:space:]]*)[^[:space:]<]+/\1<masked>/Ig')"
+  if [ "${FAILING:-false}" = true ]; then exit 1; fi
+  FAILING=true
+  trap - ERR TERM INT; set +e
   if [ "$CHANGED" = true ]; then
     if quiet bash "$ROLLBACK"; then ROLLED_BACK=OK; else ROLLED_BACK=FAILED; fi
   fi
@@ -443,6 +446,7 @@ Keep this project card up to date. Give it to the human after each proven layer,
 
 ```text
 PROJECT CARD
+updated: <date time timezone>
 project: <name and goal in one sentence>
 repo: <repository and branch; deployed commit or tag; no secrets>
 server: <OS, main services, key folders; no secrets>

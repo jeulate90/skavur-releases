@@ -10,7 +10,7 @@ Allow about half an hour the first time, including creating accounts and keys. D
 - A Windows, Mac or Linux computer
 - A free [Tailscale](https://tailscale.com) account, with Tailscale installed and signed in on both machines
 
-Skavur only connects over Tailscale, which is a private network between your own devices. It opens no public ports.
+Skavur accepts only Tailnet-style destinations (a `.ts.net` name or `100.x` address) and refuses others. That validates the destination's form, not the network route, so keep SSH reachable only over your Tailnet and scope your ACLs (see the last section). Installer and release downloads themselves come over the public internet.
 
 **Check:** run `tailscale status` on your computer. Your server is in the list. Note its name, such as `myserver.tail1234.ts.net`, or its `100.x` address.
 
@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/inst
 
 Open a new terminal window afterwards.
 
-**Prefer to inspect first?** The commands above download a small installer script and run it straight away. The installer checks the Skavur program against its published SHA-256 hash, but nothing checks the installer script itself. To read it before it runs:
+**Convenience path, installer unverified:** the commands above download a small installer script and run it straight away. **Prefer to inspect first?** The installer checks the Skavur program against its published SHA-256 hash, but nothing checks the installer script itself. To read it before it runs:
 
 Windows, in PowerShell:
 
@@ -190,7 +190,7 @@ Give [`SKAVUR_AI_RULES.md`](https://github.com/jeulate90/skavur-releases/blob/ma
 
 For a project bigger than one script, keep it in a Git repository. To connect your AI to it safely, see Academy lesson 15, part 2.
 
-Normally, no filename is needed. If you have more than one candidate script, want to run the exact file you previewed, or deliberately need to rerun a build, specify its filename, for example `skavur build my_script_02.sh`. A bare filename is looked up in your current folder first, then in Downloads. Skavur prints the full path it picked. Use a full path if the file is somewhere else or if you need to distinguish two copies with the same name. The result is copied to your clipboard, ready to paste back to your AI.
+Normally, no filename is needed. If you have more than one candidate script, want to run the exact file you previewed, or deliberately need to rerun a build, specify its filename, for example `skavur build my_script_02.sh`. A bare filename is looked up in your current folder first, then in Downloads. Skavur prints the full path it picked. Use a full path if the file is somewhere else or if you need to distinguish two copies with the same name. Where clipboard access is available, Skavur tries to copy the result ready to paste back to your AI; check it before pasting, and if copying fails, copy the printed block yourself.
 
 Whoever can use the interactive operator session and the matching private approval key on your computer can approve scripts, person or AI. Guard both like root access, and only give that control deliberately. Unattended approval is not currently supported.
 
@@ -200,7 +200,7 @@ Why build scripts run as root, and how that is controlled: [Why root, and how it
 
 Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. Skavur is the transport layer, the seatbelt and the evidence: it does not think and does not run scripts on its own; only the operator pushes and approves. The script and its risk belong to the user — use Skavur at your own risk.
 
-Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key between approvers destroys attribution, so do not share it.
+Honest limits of the released version: one approval public key per server, no policy engine and no per-key permissions, and undo is not guaranteed. The receipt records the outcome, not the approver's identity. Sharing one private key gives every holder root-equivalent approval power and makes operators indistinguishable, so do not share it. The receipt records the outcome, not the approver's identity.
 
 Recommended practice, not engine-enforced:
 
@@ -242,7 +242,7 @@ If you no longer have the computer and ledger that submitted the job, read the l
 sudo sh -c 'cat "$(ls -t /var/log/skavur/*.evidence | head -n 1)"'
 ```
 
-**Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If you see an older script, yours has not finished or never arrived. Wait 15 minutes, the longest a script may run, and look again.
+**Check:** the first line shows your script's name and the time it started, in UTC. Paste the result to your AI and ask what to do next. That copy does not say `receipt verified`, so confirm the real state with an audit before you continue. If you see an older script, yours has not finished or never arrived. Wait at least 16 minutes from when the run started — Skavur asks a script to stop at 15 minutes and allows 30 seconds for undo — then look again.
 
 ## 🔄 Update
 
@@ -278,10 +278,3 @@ This keeps your keys, logs and backups. Delete the folders listed above only whe
 ## 🛡️ Optional: limit what can connect
 
 By default, every device in your Tailscale network can reach every other one. In the Tailscale admin console you can allow only your computer to reach the server, on port 22. A new rule limits nothing until you also remove the default rule that allows everything, so check your other devices first.
-Server needs: Ubuntu 22.04+ or Debian, 1 CPU, 1 GB memory minimum. A cheap VPS from any provider works.
-
-Tailscale connects your computer to your server privately.
-
-Prefer to download and check first? Download the installer, read it, verify checksum, then run it instead of pipe to shell.
-
-Signed receipt: cryptographic proof of what ran, result and evidence hash, verified by the client.
