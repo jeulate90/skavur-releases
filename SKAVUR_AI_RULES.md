@@ -41,7 +41,7 @@ Use plain words and explain any term a beginner would not know. If the idea has 
 
 | Lane | Use it for | How it runs |
 |---|---|---|
-| `audit` | Looking, checking, mapping | As user `nobody`: no root, no network, files are read-only |
+| `audit` | Looking, checking, mapping | As user `nobody`: no root, read-only files, no network. From 1.8 also: no host sockets, bounded CPU/memory/processes |
 | `build` | One bounded change | As root |
 | `emergency` | Something is broken now and the cause is already known | As root, smallest repair only |
 
@@ -189,11 +189,11 @@ external_send=true|false
 
 ```bash
 #!/usr/bin/env bash
-# lane: audit (read-only, runs as nobody, no network, writes no files)
+# lane: audit (runs as nobody, read-only, no network, writes no files; from 1.8 also no host sockets)
 set -uo pipefail
 
 TASK="server-basics"
-SCOPE="disk space and failed services checked"
+SCOPE="disk space and memory checked"
 
 total=0; check=0; critical=0; unknown=0; incomplete=0
 
@@ -223,14 +223,17 @@ else
   finding OK "root disk ${used}% full" "df -P /"
 fi
 
-if failed="$(timeout 10 systemctl --failed --no-legend --plain </dev/null 2>/dev/null)"; then
-  if [ -z "$failed" ]; then
-    finding OK "no failed services" "systemctl --failed"
-  else
-    finding CHECK "failed services: $(printf '%s\n' "$failed" | awk '{printf "%s ", $1}')" "systemctl --failed"
-  fi
+# Do not check service status here: from 1.8 the audit sandbox blocks
+# host sockets, so service managers and container runtimes are
+# unreachable by design. On every version, check service status in a
+# rootread_ build-lane script instead.
+mem_avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null)"
+if [[ ! "$mem_avail_kb" =~ ^[0-9]+$ ]]; then
+  finding UNKNOWN "available memory not readable" "/proc/meminfo"; incomplete=1
+elif [ "$mem_avail_kb" -lt 262144 ]; then
+  finding CHECK "available memory ${mem_avail_kb} kB" "/proc/meminfo"
 else
-  finding UNKNOWN "service list not readable" "systemctl --failed"; incomplete=1
+  finding OK "available memory ${mem_avail_kb} kB" "/proc/meminfo"
 fi
 
 # --- End of checks. ---
