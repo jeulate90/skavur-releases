@@ -6,6 +6,6 @@
 - `rootread_receipt_secret_scan.sh` — scans stored runs for leaked secrets (masked, including quoted and multiline values)
 - `build_archive_files_reversible.sh` — moves files into a root-only archive, manifest first, rollback never overwrites
 
-Fill in CONFIGURE, have it audited, then run.
+Fill in CONFIGURE, have it audited, then run. The `rootread_` examples are read-only but run in the build lane as root; the archive example changes files as root. Preview is optional and never required. A completed run should end with a verified receipt; without one, the outcome is not proven.
 
 Fixture tests (synthetic canaries only): `bash examples/tests/fixture_tests.sh`

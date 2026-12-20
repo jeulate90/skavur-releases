@@ -46,7 +46,7 @@ Mac or Linux:
 curl -fsSL https://raw.githubusercontent.com/jeulate90/skavur-releases/main/install.sh | sh
 ```
 
-The installer checks the download against its published SHA-256 hash before it installs anything, and keeps your previous version.
+Convenience path, installer unverified: the commands above download a small installer script and run it straight away. The installer checks the Skavur program against its published SHA-256 hash before it installs anything and keeps your previous version, but nothing checks the installer script itself. To read it first, follow the inspect-first steps in [`INSTALL.md`](INSTALL.md).
 
 ## 🛠️ Connect your server
 
@@ -94,14 +94,15 @@ sha256sum skavur-linux-amd64
 
 ## 📜 Licence
 
-Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide.
+Skavur is proprietary software by [Nordvaekst](https://www.nordvaekst.net). The source code is not published here. [`LICENSE`](LICENSE) lists the files you may copy and share unchanged, such as the rules file and the install guide. The licence notice is a placeholder pending final proprietary terms and has not been lawyer-reviewed.
+
 ## ⚠️ Security and responsibility boundary
 
 SKAVUR is an authorised-operator execution and evidence layer. Humans and AI can propose, build, steer and audit. Execution approval is by an authorised operator — a person or an AI — in an interactive operator session with the matching private approval key. Unattended approval is not currently supported. It verifies that a script ran as recorded. It does not judge whether the script is correct, safe, complete or achieves its intended outcome.
 
 The script's author and reviewers are responsible for its quality, its validation logic and how well its rollback works. The authorised operator keeps final authority over execution, and responsibility stays with the person or AI who holds the key and approves.
 
-A verified receipt attests to the recorded execution result within SKAVUR's trust boundary. It does not prove that the script's claims are true.
+A verified receipt attests, by authenticating against the pinned runner key, to the runner-recorded script hash, mode, exit status and evidence; server identity is not a signed receipt field. It does not prove the script's claims were true, who approved it, or anything about a server or runner that was already compromised; an interrupted run may leave no receipt and an unknown outcome.
 
 Verified execution does not mean verified correctness.
 

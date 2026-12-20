@@ -147,8 +147,8 @@ Practise on a spare computer or a virtual machine you can throw away, never on a
 
 ### 💬 17. Prompting an AI clearly
 - **Objective:** give persona, task, context and format; iterate instead of accepting the first answer.
-- **Video:** [Prompting like a Pro with Google Workspace — Google Skills](https://www.skills.google/course_templates/1365) — about 10 minutes. Google may ask you to sign in with a free account.
-- **Written reference:** same course page.
+- **Video:** use any beginner prompting guide from your AI provider, or skip the video and do the exercise.
+- **Written reference:** the prompting guide for whichever AI you use.
 - **Exercise:** ask an AI for a read-only server check script. Require: purpose, exact files/commands, expected output, failure behaviour, no secrets, no changes.
 - **Complete when:** the request names the goal, limits, output format and how success will be proven.
 
@@ -167,7 +167,7 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
 - **Objective:** install the client from the public release channel and prove the version.
 - **Video:** coming soon. Lesson 6 shows how checksums work.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), steps 1 and 2.
-- **Exercise:** install on your client, run `skavur version`, record the version shown.
+- **Exercise:** install on your client using the inspect-first steps in `INSTALL.md` (the pipe-to-shell commands are a convenience path and the installer script itself is unverified), run `skavur version`, and record the version shown.
 - **Complete when:** the command runs from a fresh terminal and the version matches the release you intended.
 
 ### 🩺 20. Pair client and server, run doctor
@@ -178,17 +178,17 @@ Skavur's own videos for this module are on the way. You can do every lesson toda
 - **Complete when:** you see `DOCTOR OK`. If not, use the table "If something goes wrong" in the guide before you go on.
 
 ### 🧾 21. First audit and signed receipt
-- **Objective:** run a harmless read-only audit and understand the signed receipt as proof.
+- **Objective:** run a harmless read-only audit and understand what a signed receipt does and does not prove. In this lesson you are the authorised operator.
 - **Video:** coming soon.
 - **Written reference:** [`INSTALL.md`](INSTALL.md), step 7.
-- **Exercise:** download [`first-audit.sh`](first-audit.sh). Run `skavur preview audit first-audit.sh` to read it, then `skavur audit first-audit.sh` to run it. A bare filename is found in your current folder first, then Downloads, so this works from any folder; Skavur prints the full path it picked.
+- **Exercise:** download [`first-audit.sh`](first-audit.sh). Preview is optional and never required; for this first lesson, reading it first is a good learning step: `skavur preview audit first-audit.sh`, then run `skavur audit first-audit.sh`. A bare filename is found in your current folder first, then Downloads, so this works from any folder; Skavur prints the full path it picked.
 - **Complete when:** you see `RESULT OK (receipt verified)` and `skavur history` lists the run. An OK without a verified receipt does not count.
 
 ### 🚀 22. First build project with AI
 - **Objective:** complete one small, reversible build: AI writes the script, you approve it, your server proves it.
 - **Video:** coming soon. Lessons 17 and 18 cover prompting and reviewing a script.
 - **Written reference:** [`SKAVUR_AI_RULES.md`](SKAVUR_AI_RULES.md)
-- **Exercise:** give the rules file to any AI and ask for one bounded build that creates a harmless proof file or tiny command, with backup/undo and honest failure. Preview it, run it with `skavur build`, and keep the result.
+- **Exercise:** give the rules file to any AI and ask for one bounded build that creates a harmless proof file or tiny command, with backup/undo and honest failure. Preview is optional; run it with `skavur build` and keep the result.
 - **Complete when:** the change exists on the server, the receipt verifies, and you can undo the change or restore the prior state.
 
 ### 🧯 23. Keep going when something stops
@@ -221,7 +221,7 @@ The first win is free. Everything runs on your own machine. The only paid step i
 ### 🌐 24. Landing page on your server
 - **Objective:** serve a simple company page from your practice VM with Apache.
 - **Written reference:** give your AI the rules file and ask for one bounded build at a time, with backup and undo.
-- **Starter prompt:** "Using the Skavur rules, help me serve a landing page for `<your-company>` from my Ubuntu VM with Apache. One script per layer, preview before build, proof after each layer."
+- **Starter prompt:** "Using the Skavur rules, help me serve a landing page for `<your-company>` from my Ubuntu VM with Apache. One script per layer, proof after each layer. Preview is optional."
 - **Exercise:** create the page, install the web server, and open the page from your own network.
 - **Complete when:** the page loads locally and the build receipt verifies.
 
