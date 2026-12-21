@@ -53,7 +53,9 @@ What 1.7.2 promises: a build that runs past the time limit is stopped, with
 cgroup containment verified where the server allows it and honest `CHECK`
 evidence otherwise. What was proved: under the installed unit above, job
 placement into the runner's cgroup subtree could not take effect, and
-Skavur fell back to tracking processes without misreporting results.
+Skavur fell back to tracking processes; the fallback reporting
+observed in that proof did not misreport results, but actual timeout
+behaviour remains unproven.
 
 Existing server-side mitigation in place on the reference server: a systemd
 drop-in for the runner,
@@ -74,7 +76,8 @@ read-write in the runner's mount information.
 
 `Delegate=yes` was added to the service unit in 1.7.1, and upgrading the
 binary alone does not update an older installed unit. On the reference
-server, `Delegate=yes` is present in the installed unit, as proved by the
+server, `Delegate=yes` was restored on 2026-12-21, as stated in the
+baseline evidence, and is present in the installed unit, as proved by the
 receipt above. No separate mitigation is recorded as needed there.
 
 ## Proven and unproven
@@ -88,9 +91,3 @@ Unproven: exclusive runner-subtree writability, complete cgroup isolation
 or containment guarantees, actual mitigation failure and rollback paths on
 a real server, live CI, and overall baseline certification, which remains
 pending. Nothing in this document is a security certification.
-
-## When a fixed release is installed
-
-Remove both mitigation drop-ins in the same step as installing a fixed
-release, so the server does not keep a manual workaround on top of the
-real fix, then update this record to match the new deployed state.
