@@ -9,7 +9,7 @@ Skavur itself, written down so anyone can use it.
 It pairs with two companion documents:
 
 - **[HUMAN_GUIDE_TO_AI_DRIFT.md](HUMAN_GUIDE_TO_AI_DRIFT.md)**: for you, the human in charge.
-- **The Anti-AI Drift Protocol**, merged into **SKAVUR_AI_RULES.md**: for every AI that works on the project.
+- **The Anti-AI Drift Protocol**, merged into **[../SKAVUR_AI_RULES.md](../SKAVUR_AI_RULES.md)**: for every AI that works on the project.
 
 Those two documents define the brief, scope lock, DRIFT HOLD and the
 reporting standard. This method does not repeat them. It applies them to
@@ -384,7 +384,7 @@ authority.**
 ## Appendix B: audit prompt for a layer
 
 > You are the independent auditor for one layer. You did not build it.
-> Read the Anti-AI Drift Protocol in SKAVUR_AI_RULES.md and follow it. Audit the exact commit given, using
+> Read the Anti-AI Drift Protocol in ../SKAVUR_AI_RULES.md and follow it. Audit the exact commit given, using
 > the layer brief, the approved scripts and the evidence pack. Where you
 > need to see source code or run a check the evidence does not contain,
 > write a read-only audit-lane script that prints it, and ask the human to
@@ -400,7 +400,7 @@ authority.**
 
 ## Appendix C: critique prompt for the method itself
 
-> Read this method together with the Anti-AI Drift Protocol in SKAVUR_AI_RULES.md. Which rule is weakest,
+> Read this method together with the Anti-AI Drift Protocol in ../SKAVUR_AI_RULES.md. Which rule is weakest,
 > and what evidence supports that? What would a real build hit in its
 > first week that this method does not cover? What is too expensive to
 > sustain for every layer, and what leaner form keeps the same proof?

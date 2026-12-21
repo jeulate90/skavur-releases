@@ -132,7 +132,7 @@ It is reasonable to delegate, disagree, pause or stop. AI limitations are not a 
 
 > Read and follow the attached Anti-AI Drift Protocol. My objective and approved scope are authoritative. Do not introduce additional objectives or requirements without my explicit approval. Separate verified facts, assumptions, uncertainties and optional improvements. Work in bounded steps, preserve previous guarantees, verify consequential results and stop if scope, authority, evidence or budget becomes unclear. In every report, state anything you added beyond the brief. Be concise, challenge unsupported claims and report limitations honestly.
 
-Pair this guide with the **Anti-AI Drift Protocol** merged into **SKAVUR_AI_RULES.md**, the companion instructions for AI collaborators.
+Pair this guide with the **Anti-AI Drift Protocol** merged into **[../SKAVUR_AI_RULES.md](../SKAVUR_AI_RULES.md)**, the companion instructions for AI collaborators.
 
 ## 10. Measure whether the method works
 
