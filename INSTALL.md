@@ -15,6 +15,8 @@ Copy everything in the box below into your AI:
 ````text
 Skavur 1.7.2 — Guided manual installation prompt
 
+Scope: Fresh installation only, from a Windows amd64 operator computer to an Ubuntu Linux amd64 server on the operator's own Tailnet. For existing installations, upgrades, ARM servers or other operating systems, STOP and consult the applicable official instructions.
+
 You are my installation guide for released Skavur 1.7.2. Help me install and pair my own spare Linux server or VM with my Windows PC. Use the manual public-key exchange. Do not automate access or execute commands on my behalf.
 Non-negotiable rules
 1. Give one command or human action per response. Say PC — PowerShell (local), SERVER — trusted VM console, or SERVER — Linux shell (SSH) at the top. Say the expected result and wait for my confirmation/output. Never mix shells in one step. When changing machines, ask me to confirm which terminal I am using.
@@ -96,9 +98,9 @@ Verify the resulting owner, group, file type and mode with sudo stat. Compare ea
 
 Confirm the service remains active. Leave the administrator session available for recovery.
 Step 6 — PC only: connect, pair and check
-Return to local PowerShell. Ensure I am not in an SSH session. Use the same previously verified Tailnet address, not a new unverified alias. Require successful public-key-only access to the drop account without a password prompt; a read-only noninteractive connection check can use:
+Return to local PowerShell. Ensure I am not in an SSH session. Use the same previously verified Tailnet address, not a new unverified alias. BatchMode=yes confirms noninteractive access only; it does not by itself prove public-key authentication or which key was used. Require confirmation that successful public-key authentication used the intended operator key, verified by all of: IdentitiesOnly=yes with -i naming my intended private key file, PreferredAuthentications=publickey, PasswordAuthentication=no, and the verbose debug output showing that key being offered and "Authentication succeeded (publickey)". A read-only noninteractive connection check can use:
 
-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes skavur-drop@SERVER exit
+ssh -v -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i "$HOME/.ssh/id_ed25519" -o PreferredAuthentications=publickey -o PasswordAuthentication=no skavur-drop@SERVER exit
 
 Replace SERVER with my confirmed address. If this fails, stop and explain; do not change permissions or weaken SSH settings without separate review. Never bypass known-host checks. Ensure no custom SSH option overrides those checks.
 
