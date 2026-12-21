@@ -25,6 +25,16 @@ baseline certification. Permanent code fixes are separate, later work.
   between the installed unit and the stock installer, not a proven stock
   installer defect.
 
+- Legacy evidence log permission correction proved by receipt
+  `20261221-195324.837609000`: `upgrade-171.log` mode changed from `0644`
+  to `0600`, with content and owner unchanged and the same file verified.
+- Latest independent baseline comparison proved by receipt
+  `20261221-200006.104209500`: 35 of 35 checks passed, protected state and
+  evidence metadata issues were zero, and the single unmatched done marker
+  was identified as the active job itself. This comparison covers the
+  observed checks only; it does not establish baseline certification or
+  containment guarantees.
+
 ## D-01: audit lane and host system sockets
 
 What 1.7.2 promises: the audit lane is read-only, runs as `nobody`, with no
@@ -84,8 +94,9 @@ receipt above. No separate mitigation is recorded as needed there.
 
 Proven, in the scopes above: the deployed binary identity, the baseline
 report result, the secret-scan false-positive disposition, the installed
-unit contents and declared deviation, the two existing drop-ins, and the
-effective cgroup mount state.
+unit contents and declared deviation, the two existing drop-ins, the
+effective cgroup mount state, the legacy log permission correction, and
+the latest 35-of-35 baseline comparison in its observed-checks scope.
 
 Unproven: exclusive runner-subtree writability, complete cgroup isolation
 or containment guarantees, actual mitigation failure and rollback paths on
