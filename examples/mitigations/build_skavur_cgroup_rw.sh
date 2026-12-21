@@ -7,9 +7,10 @@
 # Proven on a reference server: cgroup2 mounted ro inside the runner, service cgroup not writable.
 # Change: one drop-in for skavur.service that makes the runner's own
 # cgroup subtree writable. ProtectKernelTunables=yes stays on.
-# Backup first. Restart is scheduled 30 s after this job ends; the helper
-# then proves the subtree is writable inside the runner's mount namespace
-# and rolls back automatically if not. Prints no secrets.
+# Backup first, enforced before any change. Restart is scheduled 30 s after
+# this job ends: scheduling is NOT verified completion. The helper then
+# proves the subtree is writable inside the runner's mount namespace and
+# rolls back if not, reporting rollback verified or FAILED. Prints no secrets.
 set -u
 
 DIR="/etc/systemd/system/skavur.service.d"
@@ -33,14 +34,19 @@ if [ -e "$FILE" ]; then echo "FACT ERROR ${FILE} already exists; refusing to ove
 echo "FACT before service_dropins=$(ls -1 "$DIR" 2>/dev/null | tr '\n' ' ')"
 
 # --- Backup (record of the drop-in folder before) ---------------------------
-mkdir -p "$BK" && chmod 700 "$BK"
-[ -d "$DIR" ] && cp -a "$DIR" "$BK/skavur.service.d.before" 2>/dev/null
-echo "FACT backup=${BK} (drop-in folder before: $([ -d "$DIR" ] && echo saved || echo absent))"
+mkdir -p "$BK" && chmod 700 "$BK" || { echo "FACT ERROR backup directory failed; nothing changed"; exit 1; }
+if [ -d "$DIR" ]; then
+  cp -a "$DIR" "$BK/skavur.service.d.before" || { echo "FACT ERROR backup copy failed; nothing changed"; exit 1; }
+  [ -d "$BK/skavur.service.d.before" ] || { echo "FACT ERROR backup verification failed; nothing changed"; exit 1; }
+  echo "FACT backup=${BK} verified=drop-in folder saved"
+else
+  echo "FACT backup=${BK} verified=drop-in folder absent before"
+fi
 
 # --- Change -----------------------------------------------------------------
-mkdir -p "$DIR"
+mkdir -p "$DIR" || { echo "FACT ERROR cannot create drop-in directory; nothing changed"; exit 1; }
 tmp="$(mktemp "${DIR}/.skavur.XXXXXX")" || { echo "FACT ERROR mktemp"; exit 1; }
-cat > "$tmp" <<EOF
+cat > "$tmp" <<EOF || { rm -f "$tmp"; echo "FACT ERROR write failed; nothing changed"; exit 1; }
 # Skavur D-02 fix ($(date -u +%Y-%m-%dT%H:%M:%SZ)): 1.7.2 places each build job
 # in its own cgroup under the runner's cgroup, which needs that subtree to be
 # writable. ProtectKernelTunables stays on. Remove this file, daemon-reload
@@ -51,7 +57,14 @@ ReadWritePaths=${CGPATH}
 EOF
 chmod 0644 "$tmp" && mv -f "$tmp" "$FILE" || { rm -f "$tmp"; echo "FACT ERROR write failed"; exit 1; }
 echo "FACT wrote ${FILE} sha256=$(sha256sum "$FILE" | cut -d' ' -f1)"
-if ! systemctl daemon-reload; then rm -f "$FILE"; systemctl daemon-reload; echo "FACT ERROR daemon-reload failed; drop-in removed"; exit 1; fi
+if ! systemctl daemon-reload; then
+  if rm -f "$FILE" && [ ! -e "$FILE" ] && systemctl daemon-reload; then
+    echo "FACT ERROR daemon-reload failed; drop-in removal verified"
+  else
+    echo "FACT ERROR daemon-reload failed; drop-in removal FAILED, manual recovery required"
+  fi
+  exit 1
+fi
 echo "FACT after unit ProtectControlGroups=$(systemctl show -p ProtectControlGroups --value skavur) ReadWritePaths=$(systemctl show -p ReadWritePaths --value skavur) (take effect at restart)"
 
 # --- Restart helper: restart, prove, or roll back ---------------------------
@@ -59,11 +72,16 @@ cat > "$BK/restart.sh" <<EOF
 #!/bin/bash
 undo() {
   echo "rollback: \$1"
-  rm -f "${FILE}"
-  systemctl daemon-reload
-  systemctl restart skavur
-  for i in \$(seq 1 20); do systemctl is-active --quiet skavur && { echo "rolled back, service active"; exit 1; }; sleep 1; done
-  echo "rolled back, service NOT active"; exit 1
+  ok=1
+  rm -f "${FILE}" || ok=0
+  [ ! -e "${FILE}" ] || ok=0
+  systemctl daemon-reload || ok=0
+  systemctl restart skavur || ok=0
+  active=0
+  for i in \$(seq 1 20); do systemctl is-active --quiet skavur && { active=1; break; }; sleep 1; done
+  [ "\$active" = 1 ] || ok=0
+  if [ "\$ok" = 1 ]; then echo "rollback verified: drop-in removed, daemon-reload ok, service active"; else echo "rollback FAILED: removal, reload or service activity NOT verified; manual recovery required"; fi
+  exit 1
 }
 systemctl restart skavur
 up=0
@@ -77,14 +95,25 @@ else
 fi
 EOF
 chmod 700 "$BK/restart.sh"
-bash -n "$BK/restart.sh" || { rm -f "$FILE"; systemctl daemon-reload; echo "FACT ERROR helper syntax; drop-in removed"; exit 1; }
+bash -n "$BK/restart.sh" || {
+  if rm -f "$FILE" && [ ! -e "$FILE" ] && systemctl daemon-reload; then
+    echo "FACT ERROR helper syntax; drop-in removal verified"
+  else
+    echo "FACT ERROR helper syntax; drop-in removal FAILED, manual recovery required"
+  fi
+  exit 1
+}
 if systemd-run --unit="$RU" --on-active=30s --description="Skavur restart for D-02" /bin/bash "$BK/restart.sh" >/dev/null 2>&1; then
-  echo "FACT restart_scheduled=${RU} in 30s (proves writability, rolls back if not; log: journalctl -u ${RU})"
+  echo "FACT restart_scheduled=${RU} in 30s scheduled_only=not_verified_completion (helper proves writability or rolls back; log: journalctl -u ${RU})"
 else
-  rm -f "$FILE"; systemctl daemon-reload
-  echo "FACT ERROR could not schedule restart; drop-in removed"; exit 1
+  if rm -f "$FILE" && [ ! -e "$FILE" ] && systemctl daemon-reload; then
+    echo "FACT ERROR could not schedule restart; drop-in removal verified"
+  else
+    echo "FACT ERROR could not schedule restart; drop-in removal FAILED, manual recovery required"
+  fi
+  exit 1
 fi
 
 echo "FACT next=wait 1 minute before the next Skavur command; verify in any later build script that /proc/self/cgroup ends in /skavur.service/skavur-job-*"
-echo "CARD: D-02 fixed on server: runner cgroup subtree writable for job containment (drop-in ${FILE}) | proof: restart helper proves writability in runner namespace, a later build job shows skavur-job-* in /proc/self/cgroup | rollback: remove ${FILE}, daemon-reload, restart skavur via Skavur script"
+echo "CARD: D-02 mitigation scheduled, NOT yet verified: drop-in ${FILE} written and restart helper scheduled | proof so far: backup verified, drop-in written, daemon-reload ok, restart scheduled only | verified completion requires: helper log shows subtree writable in runner namespace and a later build job shows skavur-job-* in /proc/self/cgroup | rollback: helper rolls back and reports verified or FAILED; manual rollback is remove ${FILE}, daemon-reload, restart skavur via Skavur script"
 exit 0

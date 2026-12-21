@@ -2,7 +2,7 @@
 
 Two defects in the 1.7.2 release, and one upgrade gap, were found and proven on a reference server with signed receipts. Each one has a proven server-side mitigation below. The permanent fixes in the code are planned for the next release; until then, these mitigations restore what 1.7.2 promises.
 
-Each mitigation is a normal Skavur build-lane script: backup first, one bounded change, a self-check, and an automatic rollback if the check fails. Read each script before approving it, like any other script.
+Each mitigation is a normal Skavur build-lane script: backup first and enforced before any change (a failed or unverified backup stops the script with nothing changed), one bounded change, a self-check, and an automatic rollback if the check fails. Rollback is reported as verified only after restoration and daemon-reload are checked; otherwise the script reports rollback FAILED and manual recovery is required. Where a restart is scheduled after the script ends, scheduling is not verified completion: completion is proven only by the restart helper's log and the verification step for that mitigation. Read each script before approving it, like any other script.
 
 ---
 
@@ -51,7 +51,7 @@ ProtectControlGroups=no
 ReadWritePaths=/sys/fs/cgroup/system.slice/skavur.service
 ```
 
-`ProtectKernelTunables=yes` stays on. The service restart is scheduled after the script ends; a helper then proves the subtree is writable inside the runner's own mount namespace, and rolls the change back automatically if it is not.
+`ProtectKernelTunables=yes` stays on. The service restart is scheduled after the script ends; that scheduling alone proves nothing. A helper then proves the subtree is writable inside the runner's own mount namespace, and rolls the change back automatically if it is not, reporting rollback verified or FAILED. Limitation, explicitly unresolved: on the reference server the parent cgroup mount (`/sys/fs/cgroup`) was also reported read-write in the runner's mount information, alongside the writable runner subtree. Exclusive subtree writability and complete cgroup isolation are therefore unproven; this mitigation restores job placement, it does not certify isolation.
 
 **How to verify:** wait one minute, then in any build script check that `/proc/self/cgroup` ends in `/skavur.service/skavur-job-…`.
 
@@ -65,7 +65,7 @@ ReadWritePaths=/sys/fs/cgroup/system.slice/skavur.service
 
 **Check:** `grep -x 'Delegate=yes' /etc/systemd/system/skavur.service`
 
-**Mitigation, if it is missing:** [`examples/mitigations/build_skavur_unit_delegate.sh`](../examples/mitigations/build_skavur_unit_delegate.sh) adds the one missing line exactly as `skavur init` writes it, with a backup and a scheduled restart that rolls back automatically. Apply it **before** the D-02 mitigation: `Delegate=yes` alone does not enable containment, but D-02 needs it.
+**Mitigation, if it is missing:** [`examples/mitigations/build_skavur_unit_delegate.sh`](../examples/mitigations/build_skavur_unit_delegate.sh) adds the one missing line exactly as `skavur init` writes it, with a verified backup and a scheduled restart. Scheduling is not verified completion: the helper must log the service active with `Delegate=yes` live, or it rolls back and reports rollback verified or FAILED. Apply it **before** the D-02 mitigation: `Delegate=yes` alone does not enable containment, but D-02 needs it.
 
 ---
 

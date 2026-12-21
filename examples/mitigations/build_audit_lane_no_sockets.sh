@@ -39,11 +39,14 @@ fi
 echo "FACT note=any transient service other than bash -s above will also lose socket access"
 
 # --- Backup ----------------------------------------------------------------
-mkdir -p "$BK" && chmod 700 "$BK"
+mkdir -p "$BK" && chmod 700 "$BK" || { echo "FACT ERROR backup directory failed; nothing changed"; exit 1; }
 if [ -e "$FILE" ]; then
-  cp -a "$FILE" "$BK/" && echo "FACT backup=${BK}/$(basename "$FILE")"
+  cp -a "$FILE" "$BK/" || { echo "FACT ERROR backup copy failed; nothing changed"; exit 1; }
+  cmp -s "$FILE" "$BK/$(basename "$FILE")" || { echo "FACT ERROR backup verification failed; nothing changed"; exit 1; }
+  echo "FACT backup=${BK}/$(basename "$FILE") verified=byte-identical"
   HAD_FILE=1
 else
+  [ ! -e "$BK/$(basename "$FILE")" ] || { echo "FACT ERROR unexpected backup file present; nothing changed"; exit 1; }
   echo "FACT backup=none needed (no previous drop-in) dir=${BK}"
   HAD_FILE=0
 fi
@@ -55,21 +58,28 @@ fi
 
 rollback() {
   echo "FACT ROLLBACK starting: $1"
+  ok=1
   if [ "$HAD_FILE" = 1 ]; then
-    cp -a "$BK/$(basename "$FILE")" "$FILE"
+    cp -a "$BK/$(basename "$FILE")" "$FILE" || ok=0
+    cmp -s "$BK/$(basename "$FILE")" "$FILE" || ok=0
   else
-    rm -f "$FILE"
+    rm -f "$FILE" || ok=0
+    [ ! -e "$FILE" ] || ok=0
     rmdir "$DIR" 2>/dev/null || true
   fi
-  systemctl daemon-reload
-  echo "FACT ROLLBACK done: drop-in restored to previous state"
+  systemctl daemon-reload || ok=0
+  if [ "$ok" = 1 ]; then
+    echo "FACT ROLLBACK verified: drop-in restored to previous state and daemon-reload succeeded"
+  else
+    echo "FACT ROLLBACK FAILED: previous state NOT verified; manual recovery from ${BK} required"
+  fi
   exit 1
 }
 
 # --- Change ----------------------------------------------------------------
-mkdir -p "$DIR"
+mkdir -p "$DIR" || rollback "cannot create drop-in directory"
 tmp="$(mktemp "${DIR}/.skavur.XXXXXX")" || { echo "FACT ERROR mktemp"; exit 1; }
-cat > "$tmp" <<EOF
+cat > "$tmp" <<EOF || rollback "write failed"
 # Skavur D-01 fix ($(date -u +%Y-%m-%dT%H:%M:%SZ)): the audit lane runs as a
 # transient service. No sockets at all, so an audit cannot write to the host
 # through system sockets. Remove this file and run daemon-reload to undo.
