@@ -37,13 +37,13 @@ The 1.7.2 audit lane runs as a transient `run-*.service` started by `systemd-run
 
 **What 1.7.2 promises:** a build that runs past the time limit is stopped. Containment is verified by cgroup where the server allows it; otherwise the evidence says `CHECK`.
 
-**What happens:** 1.7.2 places each build job in its own cgroup under the runner's cgroup, so that everything the job started can be stopped and proven stopped. The unit that `skavur init --apply` installs hardens the service in a way that mounts the cgroup tree read-only inside the runner. Job placement fails silently and Skavur falls back to tracking processes. The fallback is honest (it reports `CHECK`, never a false success), but cgroup containment never takes effect on an installed server.
+**What happens:** 1.7.2 places each build job in its own cgroup under the runner's cgroup, so that everything the job started can be stopped and proven stopped. On the reference server, the installed service unit contains `ProtectControlGroups=true` alongside `Delegate=yes`, which mounts the cgroup tree read-only inside the runner. That line is not in the unit the 1.7.2 source writes (`skavur init --apply` writes `Delegate=yes` and `ProtectKernelTunables=true`, with no `ProtectControlGroups` line), so this is a discrepancy between the installed unit and the stock installer, proven on the reference server. Under that installed unit, job placement fails silently and Skavur falls back to tracking processes. The fallback is honest (it reports `CHECK`, never a false success), but cgroup containment does not take effect.
 
 **Impact:** when a build hits the time limit, processes it started that escaped tracking may survive. Results are never misreported.
 
 **Mitigation:** [`examples/mitigations/build_skavur_cgroup_rw.sh`](../examples/mitigations/build_skavur_cgroup_rw.sh)
 
-It adds one drop-in for the runner, `/etc/systemd/system/skavur.service.d/50-skavur-cgroup-rw.conf`, that makes only the runner's own cgroup subtree writable:
+It adds one drop-in for the runner, `/etc/systemd/system/skavur.service.d/50-skavur-cgroup-rw.conf`, that makes the runner's own cgroup subtree writable:
 
 ```ini
 [Service]

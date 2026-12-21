@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # lane: build
-# Fix D-02 on this server: the runner's own unit hardening mounts the cgroup
-# tree read-only inside skavur.service, so 1.7.2 can never create its
+# Fix D-02 on this server: the installed unit contains
+# ProtectControlGroups=true, which mounts the cgroup tree read-only inside
+# skavur.service, so 1.7.2 cannot create its
 # skavur-job-* group and timeout containment silently falls back (CHECK).
 # Proven on a reference server: cgroup2 mounted ro inside the runner, service cgroup not writable.
-# Change: one drop-in for skavur.service that makes ONLY the runner's own
+# Change: one drop-in for skavur.service that makes the runner's own
 # cgroup subtree writable. ProtectKernelTunables=yes stays on.
 # Backup first. Restart is scheduled 30 s after this job ends; the helper
 # then proves the subtree is writable inside the runner's mount namespace
