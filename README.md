@@ -10,7 +10,7 @@ You keep the idea and the decisions. Humans and AI can propose, build, steer and
 
 > **Status: v1.7.2 is the stable public baseline. The next invited beta is v1.8.** Use a spare server or virtual machine first, not one you cannot afford to lose. Not proven yet: a first setup by a beginner without help, the Mac client on a real Mac, and a full server restore.
 
-Known issues and proven mitigations: [docs/KNOWN_ISSUES_1.7.2.md](docs/KNOWN_ISSUES_1.7.2.md)
+Known issues and deployed-state record: [docs/KNOWN_ISSUES_1.7.2.md](docs/KNOWN_ISSUES_1.7.2.md)
 
 ## 🪜 How it works
 

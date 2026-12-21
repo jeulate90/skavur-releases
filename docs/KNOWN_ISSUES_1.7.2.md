@@ -1,49 +1,63 @@
-# Known issues in Skavur 1.7.2
+# Known issues in Skavur 1.7.2: deployed-state record
 
-Two defects in the 1.7.2 release, and one upgrade gap, were found and proven on a reference server with signed receipts. Each one has a proven server-side mitigation below. The permanent fixes in the code are planned for the next release; until then, these mitigations restore what 1.7.2 promises.
+This document records the actual deployed Skavur 1.7.2 state proved on a
+reference server on 2026-12-21. It is documentation alignment only. It does
+not publish executable mitigation scripts, certify containment, or claim
+baseline certification. Permanent code fixes are separate, later work.
 
-Each mitigation is a normal Skavur build-lane script: backup first and enforced before any change (a failed or unverified backup stops the script with nothing changed), one bounded change, a self-check, and an automatic rollback if the check fails. Rollback is reported as verified only after restoration and daemon-reload are checked; otherwise the script reports rollback FAILED and manual recovery is required. Where a restart is scheduled after the script ends, scheduling is not verified completion: completion is proven only by the restart helper's log and the verification step for that mitigation. Read each script before approving it, like any other script.
+## Verified deployed state
 
----
+- Binary: `skavur 1.7.2 linux/amd64`, SHA-256 prefix `04329391`, as
+  recorded in the server audit evidence.
+- Baseline report receipt `20261221-184949`: 37 passes, zero failures, and
+  one warning that was subsequently resolved.
+- Secret-scan disposition: both flagged matches were classified as false
+  positives. The 2026-12-17 hit was Skavur's own redaction mask; the
+  2026-12-19 hit was the public gpg option `--symmetric`, proven by receipt
+  `20261221-190858.625472100-rootread_tokens_line_prove_01.sh`
+  (`false_positive_proven`). No credential leaks were detected by the
+  performed scan.
+- Installed service configuration proved by receipt
+  `20261221-192121.317160900-rootread_d02_unit_prove_01.sh`: the installed
+  unit contains `Delegate=yes`, `ProtectKernelTunables=true`, and
+  `ProtectControlGroups=true`. The `ProtectControlGroups=true` line is not
+  in the unit the 1.7.2 source writes, so this is a declared deviation
+  between the installed unit and the stock installer, not a proven stock
+  installer defect.
 
-## D-01: the audit lane can write to the host through system sockets
+## D-01: audit lane and host system sockets
 
-**What 1.7.2 promises:** the audit lane is read-only: it runs as `nobody`, with no network and no writes.
+What 1.7.2 promises: the audit lane is read-only, runs as `nobody`, with no
+network and no writes. What was proved: the sandbox blocks the network and
+makes the file system read-only, but Unix sockets in the file system were
+still reachable, and an audit-lane proof wrote a line into the host system
+log.
 
-**What happens:** the sandbox blocks the network (`PrivateNetwork`) and makes the file system read-only, but it does not block Unix sockets that live in the file system. An audit script can still connect to sockets such as the system log, D-Bus, the DNS resolver, or other local services that accept connections from any user. A proof script running in the audit lane wrote a line into the host system log.
-
-**Impact:** an approved audit script, through a bug or bad intent, can write to the host log and ask local services questions. It cannot write files or reach the network.
-
-**Mitigation:** [`examples/mitigations/build_audit_lane_no_sockets.sh`](../examples/mitigations/build_audit_lane_no_sockets.sh)
-
-It adds one systemd drop-in for transient services, `/etc/systemd/system/run-.service.d/50-skavur-audit-no-sockets.conf`:
+Existing server-side mitigation in place on the reference server: a systemd
+drop-in for transient services,
+`/etc/systemd/system/run-.service.d/50-skavur-audit-no-sockets.conf`,
+containing:
 
 ```ini
 [Service]
 RestrictAddressFamilies=none
 ```
 
-The 1.7.2 audit lane runs as a transient `run-*.service` started by `systemd-run`, so after this an audit script cannot open any socket at all. Build scripts are not affected: they do not run through `systemd-run`. The drop-in also applies to any other `systemd-run` services on the same machine; the script lists which programs have used them before making the change. It needs systemd 249 or newer for `none` (older versions get a safe fallback).
+Declared side effect: `systemctl`, `busctl`, `logger`, `ss`, and `ip` do
+not work inside audit scripts on that server. This record describes the
+deployed configuration; it is not a published procedure for other servers.
 
-**Side effect:** `systemctl`, `busctl`, `logger`, `ss` and `ip` no longer work inside audit scripts. Check services from a `rootread_` build-lane script instead.
+## D-02: cgroup job placement under the installed unit
 
-**How to verify:** run an audit-lane script that tries to create a socket and to send a tagged line with `logger`. Socket creation must fail (`EAFNOSUPPORT`), and a root read of the journal must not find the tagged line.
+What 1.7.2 promises: a build that runs past the time limit is stopped, with
+cgroup containment verified where the server allows it and honest `CHECK`
+evidence otherwise. What was proved: under the installed unit above, job
+placement into the runner's cgroup subtree could not take effect, and
+Skavur fell back to tracking processes without misreporting results.
 
-**Rollback:** remove the drop-in and run `systemctl daemon-reload`, through a Skavur script.
-
----
-
-## D-02: timeout containment cannot work under the installed service unit
-
-**What 1.7.2 promises:** a build that runs past the time limit is stopped. Containment is verified by cgroup where the server allows it; otherwise the evidence says `CHECK`.
-
-**What happens:** 1.7.2 places each build job in its own cgroup under the runner's cgroup, so that everything the job started can be stopped and proven stopped. On the reference server, the installed service unit contains `ProtectControlGroups=true` alongside `Delegate=yes`, which mounts the cgroup tree read-only inside the runner. That line is not in the unit the 1.7.2 source writes (`skavur init --apply` writes `Delegate=yes` and `ProtectKernelTunables=true`, with no `ProtectControlGroups` line), so this is a discrepancy between the installed unit and the stock installer, proven on the reference server. Under that installed unit, job placement fails silently and Skavur falls back to tracking processes. The fallback is honest (it reports `CHECK`, never a false success), but cgroup containment does not take effect.
-
-**Impact:** when a build hits the time limit, processes it started that escaped tracking may survive. Results are never misreported.
-
-**Mitigation:** [`examples/mitigations/build_skavur_cgroup_rw.sh`](../examples/mitigations/build_skavur_cgroup_rw.sh)
-
-It adds one drop-in for the runner, `/etc/systemd/system/skavur.service.d/50-skavur-cgroup-rw.conf`, that makes the runner's own cgroup subtree writable:
+Existing server-side mitigation in place on the reference server: a systemd
+drop-in for the runner,
+`/etc/systemd/system/skavur.service.d/50-skavur-cgroup-rw.conf`, containing:
 
 ```ini
 [Service]
@@ -51,30 +65,32 @@ ProtectControlGroups=no
 ReadWritePaths=/sys/fs/cgroup/system.slice/skavur.service
 ```
 
-`ProtectKernelTunables=yes` stays on. The service restart is scheduled after the script ends; that scheduling alone proves nothing. A helper then proves the subtree is writable inside the runner's own mount namespace, and rolls the change back automatically if it is not, reporting rollback verified or FAILED. Limitation, explicitly unresolved: on the reference server the parent cgroup mount (`/sys/fs/cgroup`) was also reported read-write in the runner's mount information, alongside the writable runner subtree. Exclusive subtree writability and complete cgroup isolation are therefore unproven; this mitigation restores job placement, it does not certify isolation.
+Receipt `20261221-192121.317160900-rootread_d02_unit_prove_01.sh` proved
+the effective `ProtectControlGroups=no`, the runner subtree bind-mounted
+read-write, and the parent cgroup mount (`/sys/fs/cgroup`) also reported
+read-write in the runner's mount information.
 
-**How to verify:** wait one minute, then in any build script check that `/proc/self/cgroup` ends in `/skavur.service/skavur-job-…`.
+## Delegate upgrade gap
 
-**Rollback:** remove the drop-in, run `systemctl daemon-reload`, and restart `skavur`, through a Skavur script.
+`Delegate=yes` was added to the service unit in 1.7.1, and upgrading the
+binary alone does not update an older installed unit. On the reference
+server, `Delegate=yes` is present in the installed unit, as proved by the
+receipt above. No separate mitigation is recorded as needed there.
 
----
+## Proven and unproven
 
-## Upgrade gap: upgrading the binary does not update the service unit
+Proven, in the scopes above: the deployed binary identity, the baseline
+report result, the secret-scan false-positive disposition, the installed
+unit contents and declared deviation, the two existing drop-ins, and the
+effective cgroup mount state.
 
-**What happens:** `Delegate=yes` was added to the service unit in 1.7.1. A server first installed with an earlier version keeps its old unit after the binary is upgraded, because upgrading replaces the binary only.
+Unproven: exclusive runner-subtree writability, complete cgroup isolation
+or containment guarantees, actual mitigation failure and rollback paths on
+a real server, live CI, and overall baseline certification, which remains
+pending. Nothing in this document is a security certification.
 
-**Check:** `grep -x 'Delegate=yes' /etc/systemd/system/skavur.service`
+## When a fixed release is installed
 
-**Mitigation, if it is missing:** [`examples/mitigations/build_skavur_unit_delegate.sh`](../examples/mitigations/build_skavur_unit_delegate.sh) adds the one missing line exactly as `skavur init` writes it, with a verified backup and a scheduled restart. Scheduling is not verified completion: the helper must log the service active with `Delegate=yes` live, or it rolls back and reports rollback verified or FAILED. Apply it **before** the D-02 mitigation: `Delegate=yes` alone does not enable containment, but D-02 needs it.
-
----
-
-## Order for a 1.7.2 server
-
-1. Upgrade gap (only if `Delegate=yes` is missing). Wait one minute.
-2. D-02. Wait one minute.
-3. D-01.
-
-## When the fixed release is installed
-
-The next release will contain these fixes in the code. Remove the mitigation drop-ins when you install it, in the same step, so the server does not keep a manual workaround on top of the real fix.
+Remove both mitigation drop-ins in the same step as installing a fixed
+release, so the server does not keep a manual workaround on top of the
+real fix, then update this record to match the new deployed state.
