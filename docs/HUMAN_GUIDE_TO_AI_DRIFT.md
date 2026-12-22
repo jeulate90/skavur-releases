@@ -19,6 +19,7 @@ This is why agreement, confidence and apparent progress are not enough. You need
 | Resource drift | Work becomes more expensive, elaborate or time-consuming without a corresponding benefit, including AI usage limits. |
 | Agreement bias | Several AIs agree without independently verifying the same claim. |
 | Relay drift | You pass one AI's output to another and approve the reply without reading either. |
+| Rejoin drift | An AI returns after a break and argues from an old state, and others start following it. |
 
 ## 2. Establish human authority
 
@@ -113,6 +114,8 @@ A DRIFT HOLD is about scope and direction. It is different from a reviewer's HOL
 Do not automatically discard earlier work. Preserve it until you understand what changed. If the drift is large, returning to the last known good version is often cheaper than repairing forward.
 
 If the conversation has become too long or confused, start a fresh session with the authoritative brief, current evidence, open questions and next approved task. Do not depend on AI memory alone.
+
+**Brief returning teammates.** When an AI rejoins after a break, a limit or a new chat, give it the current brief and evidence before asking for its view, not a single file out of context. Until it has restated the current state correctly, treat its output as uninformed, however confident it sounds.
 
 ## 8. Protect yourself from approval fatigue
 
