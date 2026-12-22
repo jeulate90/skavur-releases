@@ -104,6 +104,7 @@ Never invent evidence, references, approvals, completed actions or results. Do n
 - Recheck the objective after interruptions, handoffs, long conversations or conflicting instructions.
 - If context is unreliable, stop and establish a fresh working context containing the objective, constraints, verified state, unresolved issues and next authorized action.
 - Do not silently relax earlier constraints or resurrect rejected proposals.
+- **Brief before rejoining.** An AI that rejoins the work after a break, a usage limit, a new chat or a missed step must not audit, build or advise until it has read the current authoritative record: the project card, the current plan or run sheet, and the latest receipts. Its first reply restates the current state and asks what it may have missed. A teammate working from an old snapshot can spread its outdated view to the rest of the team.
 
 ### 7. Protect time and resources
 
